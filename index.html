@@ -1,0 +1,2520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Optics Learn</title>
+  <!-- KaTeX for math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a0a;
+      color: #e0e0e0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 12px 16px;
+      background: linear-gradient(to bottom, #0a0a0a 80%, transparent);
+      z-index: 100;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .progress-indicator {
+      font-size: 13px;
+      color: #666;
+    }
+
+    /* Chapter Navigation */
+    .chapter-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .chapter-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chapter-btn {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 16px;
+      border: 1px solid #333;
+      background: #1a1a1a;
+      color: #888;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .chapter-btn:hover {
+      border-color: #555;
+      color: #ccc;
+    }
+
+    .chapter-btn.active {
+      background: #2a2a2a;
+      border-color: #6b9fff;
+      color: #6b9fff;
+    }
+
+    .chapter-btn .chapter-num {
+      opacity: 0.6;
+      margin-right: 4px;
+    }
+
+    .feed {
+      padding: 100px 16px 40px;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #1a1a1a;
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 16px;
+      border: 1px solid #2a2a2a;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      cursor: pointer;
+    }
+
+    .card.dismissed {
+      opacity: 0;
+      transform: translateX(-100%);
+      height: 0;
+      padding: 0;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    .card.seen {
+      border-left: 3px solid #333;
+    }
+
+    .card-type {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #666;
+      margin-bottom: 8px;
+    }
+
+    .card-type.definition { color: #6b9fff; }
+    .card-type.concept { color: #a78bfa; }
+    .card-type.foundations { color: #84cc16; }
+    .card-type.question { color: #fbbf24; }
+    .card-type.diagram { color: #f472b6; }
+    .card-type.philosophy { color: #f97316; }
+    .card-type.literature { color: #22d3ee; }
+    .card-type.key-insight { color: #ef4444; }
+    .card-type.quantum { color: #2dd4bf; }
+
+    .card-term {
+      font-size: 20px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .card-content {
+      font-size: 17px;
+      line-height: 1.7;
+      color: #ccc;
+    }
+
+    .card-content strong {
+      color: #fff;
+    }
+
+    /* KaTeX math styling */
+    .katex {
+      color: #c4b5fd;
+      font-size: 1.05em;
+    }
+
+    .katex-display {
+      margin: 12px 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    /* Inline math background */
+    .math-inline {
+      background: rgba(167, 139, 250, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .card-content .poem {
+      font-style: italic;
+      line-height: 1.9;
+      margin: 8px 0;
+      padding-left: 12px;
+      border-left: 2px solid #444;
+    }
+
+    .card-image {
+      margin: 12px 0;
+      text-align: center;
+    }
+
+    .card-image img {
+      max-width: 100%;
+      border-radius: 8px;
+    }
+
+    .card-image svg {
+      max-width: 100%;
+    }
+
+    .question-card .card-content {
+      margin-bottom: 16px;
+    }
+
+    .reveal-btn {
+      background: #2a2a2a;
+      border: 1px solid #3a3a3a;
+      color: #888;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.2s;
+    }
+
+    .reveal-btn:hover {
+      background: #333;
+      color: #ccc;
+    }
+
+    .answer {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #2a2a2a;
+      display: none;
+    }
+
+    .answer.visible {
+      display: block;
+    }
+
+    .dismiss-hint {
+      font-size: 11px;
+      color: #444;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .ask-ai-btn {
+      background: #2a2a2a;
+      border: 1px solid #3a3a3a;
+      color: #888;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex: 1;
+    }
+
+    .ask-ai-btn:hover {
+      background: #333;
+      color: #ccc;
+    }
+
+    .ask-ai-btn.copied {
+      background: #166534;
+      border-color: #22c55e;
+      color: #22c55e;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #666;
+    }
+
+    .empty-state h2 {
+      font-size: 18px;
+      margin-bottom: 8px;
+      color: #888;
+    }
+
+    .reset-btn {
+      background: #2a2a2a;
+      border: 1px solid #3a3a3a;
+      color: #888;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-top">
+      <h1>Optics for AR/VR</h1>
+      <div class="progress-indicator">
+        <span id="seen-count">0</span>/<span id="total-count">0</span>
+      </div>
+    </div>
+    <div class="chapter-nav" id="chapter-nav">
+      <button class="chapter-btn active" data-chapter="all"><span class="chapter-num"></span>All</button>
+      <button class="chapter-btn" data-chapter="1"><span class="chapter-num">I</span>Ray Optics</button>
+      <button class="chapter-btn" data-chapter="2"><span class="chapter-num">II</span>Wave Optics</button>
+      <button class="chapter-btn" data-chapter="3"><span class="chapter-num">III</span>Refractive Index</button>
+      <button class="chapter-btn" data-chapter="4"><span class="chapter-num">IV</span>Fourier Optics</button>
+      <button class="chapter-btn" data-chapter="5"><span class="chapter-num">V</span>Quantum</button>
+      <button class="chapter-btn" data-chapter="6"><span class="chapter-num">VI</span>Holography</button>
+      <button class="chapter-btn" data-chapter="7"><span class="chapter-num">VII</span>AR/VR Displays</button>
+      <button class="chapter-btn" data-chapter="8"><span class="chapter-num">VIII</span>Light Fields</button>
+    </div>
+  </div>
+
+  <div class="feed" id="feed"></div>
+
+  <script>
+    const content = [
+      // === PART I: RAY OPTICS FOUNDATIONS ===
+      {
+        id: "lit-rumi-light",
+        type: "literature",
+        term: "Rumi (1207-1273)",
+        content: `<div class="poem">The wound is the place where the Light enters you.<br><br>What you seek is seeking you.<br><br>Sell your cleverness and buy bewilderment.</div>We begin with light. Rumi knew that understanding begins with recognizing what we don't yet see.`
+      },
+      {
+        id: "ray-approx",
+        type: "key-insight",
+        term: "The ray approximation",
+        content: "Light is an electromagnetic wave. But when features are much larger than the wavelength (~500 nm for visible light), we can ignore the wave nature and model light as <strong>rays</strong>: straight lines that bend at interfaces and curve in graded media. This is <strong>geometrical optics</strong>. It fails for diffraction (edges, small apertures) but suffices for lenses, mirrors, and basic optical systems."
+      },
+      {
+        id: "fermat-def",
+        type: "definition",
+        term: "Fermat's principle",
+        content: "Light travels between two points along the path that takes the <strong>least time</strong> (more precisely: stationary time). If the speed of light varies with position (because refractive index varies), the path may curve. In uniform media, least time means shortest path: straight lines. At interfaces, Fermat's principle yields Snell's law."
+      },
+      {
+        id: "phil-fermat",
+        type: "philosophy",
+        term: "Pierre de Fermat (1607-1665)",
+        content: "Fermat stated his principle as: 'Nature operates by the simplest and most expeditious ways.' This is a <em>teleological</em> principle: it describes what light achieves, not how. How does light 'know' which path is fastest? This question troubled physicists until quantum mechanics: light actually takes all paths, and they interfere; only the stationary-time path survives."
+      },
+      {
+        id: "optical-path-length",
+        type: "definition",
+        term: "Optical path length (OPL)",
+        content: "The physical distance multiplied by the refractive index: $OPL = n \\cdot  d$. Light travels slower in denser media, so the same physical distance takes longer. Fermat's principle is equivalent to: light takes the path of <strong>shortest optical path length</strong>. All rays from object to image (in a perfect system) have the same OPL."
+      },
+      {
+        id: "refractive-index-preview",
+        type: "definition",
+        term: "Refractive index (preview)",
+        content: "The ratio $n = \\frac{c}{v}$, where $c$ is the speed of light in vacuum and $v$ is the speed in the medium. For vacuum, $n = 1$. For glass, $n  \\approx   1.5$. For water, $n  \\approx   1.33$. We'll derive <em>why</em> materials have $n > 1$ later (dielectric polarization). For now, treat it as given."
+      },
+      {
+        id: "snell-derivation",
+        type: "concept",
+        term: "Snell's law from Fermat",
+        content: "Light hits an interface at angle $\\theta _1$ from the normal. Fermat: minimize travel time. Calculus yields: $n_1 \\sin(\\theta _1) = n_2 \\sin(\\theta _2)$. Going from low-n to high-n: ray bends toward normal. High-n to low-n: bends away. If $\\theta _2$ would exceed $90^\\circ$ , no refracted ray exists: <strong>total internal reflection (TIR)</strong>."
+      },
+      {
+        id: "diagram-snell",
+        type: "diagram",
+        term: "Snell's law geometry",
+        content: "The angles are measured from the normal (perpendicular to the interface), not from the surface.",
+        image: `<svg viewBox="0 0 280 200" style="max-width:260px">
+          <line x1="20" y1="100" x2="260" y2="100" stroke="#444" stroke-width="2"/>
+          <line x1="140" y1="20" x2="140" y2="180" stroke="#666" stroke-width="1" stroke-dasharray="4"/>
+          <text x="145" y="30" fill="#666" font-size="10">normal</text>
+          <line x1="60" y1="20" x2="140" y2="100" stroke="#6b9fff" stroke-width="2"/>
+          <polygon points="140,100 130,90 125,95" fill="#6b9fff"/>
+          <line x1="140" y1="100" x2="200" y2="180" stroke="#a78bfa" stroke-width="2"/>
+          <polygon points="200,180 190,170 195,165" fill="#a78bfa"/>
+          <path d="M 140 70 A 30 30 0 0 0 115 85" stroke="#6b9fff" stroke-width="1" fill="none"/>
+          <text x="105" y="70" fill="#6b9fff" font-size="11">\\theta _1</text>
+          <path d="M 140 130 A 30 30 0 0 1 160 150" stroke="#a78bfa" stroke-width="1" fill="none"/>
+          <text x="165" y="145" fill="#a78bfa" font-size="11">\\theta _2</text>
+          <text x="40" y="70" fill="#888" font-size="10">n_1 (air)</text>
+          <text x="40" y="140" fill="#888" font-size="10">n_2 (glass)</text>
+          <text x="140" y="195" text-anchor="middle" fill="#666" font-size="10">n_1 sin\\theta _1 = n_2 sin\\theta _2</text>
+        </svg>`
+      },
+      {
+        id: "lit-basho-pond",
+        type: "literature",
+        term: "Matsuo Bash\u014d (1644-1694)",
+        content: `<div class="poem">The old pond—<br>a frog jumps in,<br>sound of water.</div>Bash\u014d's most famous haiku. The pond's surface is an interface; the frog disturbs it. Light, too, disturbs interfaces—refracting, reflecting, revealing what lies beneath and above.`
+      },
+      {
+        id: "critical-angle",
+        type: "definition",
+        term: "Critical angle",
+        content: "The incident angle at which the refracted ray would be at $90^\\circ$  (grazing the interface). From Snell: $\\theta_c = \\arcsin\\left(\\frac{n_2}{n_1}\\right)$, valid only when $n_1 > n_2$. For glass-to-air ($n_1=1.5, n_2=1$): $\\theta _c  \\approx   $42^\\circ$ $. Beyond this angle, all light reflects—none transmits. This is the basis of optical fibers and waveguides."
+      },
+      {
+        id: "tir-key",
+        type: "key-insight",
+        term: "Total internal reflection (TIR)",
+        content: "<strong>TIR occurs when light in a denser medium hits a less dense medium at an angle exceeding the critical angle.</strong> The reflection is perfect: 100% of light reflects, zero transmits. No absorption. This makes TIR invaluable for guiding light without loss—optical fibers, prisms in binoculars, and <strong>waveguide combiners in AR glasses</strong>."
+      },
+      {
+        id: "q-tir-angle",
+        type: "question",
+        content: "A waveguide has refractive index n=1.7 surrounded by air (n=1). What is the critical angle for TIR?",
+        answer: "$\\theta _c = \\arcsin(1/1.7)  \\approx   $36^\\circ$ $. Any ray hitting the waveguide-air interface at more than $36^\\circ$  from normal will totally reflect and stay trapped in the waveguide."
+      },
+      {
+        id: "paraxial-approx",
+        type: "definition",
+        term: "Paraxial approximation",
+        content: "The assumption that rays travel close to the optical axis and at small angles. Allows $\\sin(\\theta )  \\approx    \\theta  $ and $\\cos(\\theta )  \\approx   1$ (angles in radians). Snell's law becomes linear: $n_1\\theta _1 = n_2\\theta _2$. This linearization enables <strong>matrix optics</strong>: rays can be propagated through systems using $2 \\times 2$ matrices."
+      },
+      {
+        id: "phil-descartes",
+        type: "philosophy",
+        term: "Ren\u00e9 Descartes (1596-1650)",
+        content: "Descartes derived Snell's law (independently of Snell) using a mechanical analogy: light as particles that speed up entering denser media. His derivation gave the wrong prediction for speed but the right law for angles. The correct understanding (light slows in denser media) came later. This illustrates: correct predictions don't guarantee correct mechanisms."
+      },
+      {
+        id: "ray-vector",
+        type: "definition",
+        term: "Ray vector",
+        content: "In matrix optics, a ray is described by a 2-element vector: $[y,  \\theta  ]$ where $y$ is the height above the optical axis and $\\theta $ is the angle to the axis (in radians, small). Some conventions use $[y, n\\theta ]$ (optical direction cosine). We'll use $[y,  \\theta  ]$ for simplicity."
+      },
+      {
+        id: "abcd-intro",
+        type: "concept",
+        term: "ABCD matrix formalism",
+        content: "Any paraxial optical element transforms rays linearly: $[y_2,  \\theta  _2] = M \\cdot  [y_1,  \\theta  _1]$ where M is a $2 \\times 2$ matrix. For a system of elements, multiply the matrices in order (rightmost acts first). The determinant $\\det(M) = \\frac{n_1}{n_2}$ (equals 1 if start and end media are the same)."
+      },
+      {
+        id: "matrix-freespace",
+        type: "definition",
+        term: "Free-space propagation matrix",
+        content: "A ray propagating distance $d$ in a medium: height increases by $d\\cdot  \\theta  $, angle unchanged. Matrix: $M = \\begin{bmatrix} 1 & d \\\\ 0 & 1 \\end{bmatrix}$. This is a shear transformation—rays at different angles spread apart.",
+        image: `<svg viewBox="0 0 280 150" style="max-width:260px">
+          <line x1="20" y1="75" x2="260" y2="75" stroke="#444" stroke-width="1"/>
+          <circle cx="60" cy="75" r="4" fill="#6b9fff"/>
+          <line x1="60" y1="75" x2="200" y2="45" stroke="#6b9fff" stroke-width="2"/>
+          <circle cx="200" cy="45" r="4" fill="#6b9fff"/>
+          <text x="60" y="95" text-anchor="middle" fill="#888" font-size="10">y_1</text>
+          <text x="200" y="35" text-anchor="middle" fill="#888" font-size="10">y_2 = y_1 + d\\theta </text>
+          <line x1="60" y1="110" x2="200" y2="110" stroke="#666" stroke-width="1"/>
+          <text x="130" y="125" text-anchor="middle" fill="#666" font-size="10">d</text>
+          <text x="230" y="75" fill="#a78bfa" font-size="11">[1  d]</text>
+          <text x="230" y="90" fill="#a78bfa" font-size="11">[0  1]</text>
+        </svg>`
+      },
+      {
+        id: "lit-li-bai",
+        type: "literature",
+        term: "Li Bai (701-762)",
+        content: `<div class="poem">Moonlight before my bed,<br>Perhaps frost on the ground.<br>Lift my head and see the moon,<br>Lower my head and think of home.</div>Li Bai sees moonlight propagate across vast distance to his bed. The photons travel in straight lines through free space—the simplest optical system.`
+      },
+      {
+        id: "matrix-thin-lens",
+        type: "definition",
+        term: "Thin lens matrix",
+        content: "A thin lens bends rays without changing height. A ray at height $y$ is bent toward (or away from) the axis by amount proportional to $y$. Matrix: $M = \\begin{bmatrix} 1 & 0 \\\\ -\\frac{1}{f} & 1 \\end{bmatrix}$ where $f$ is focal length. Positive $f$: converging lens. Negative $f$: diverging.",
+        image: `<svg viewBox="0 0 280 160" style="max-width:260px">
+          <line x1="20" y1="80" x2="260" y2="80" stroke="#444" stroke-width="1"/>
+          <ellipse cx="140" cy="80" rx="8" ry="50" fill="none" stroke="#84cc16" stroke-width="2"/>
+          <line x1="60" y1="50" x2="140" y2="50" stroke="#6b9fff" stroke-width="2"/>
+          <line x1="140" y1="50" x2="220" y2="80" stroke="#6b9fff" stroke-width="2"/>
+          <polygon points="220,80 210,75 210,85" fill="#6b9fff"/>
+          <circle cx="140" cy="80" r="3" fill="#fff"/>
+          <text x="140" y="145" text-anchor="middle" fill="#666" font-size="10">f > 0: converging</text>
+          <text x="50" y="45" fill="#888" font-size="10">y</text>
+          <text x="180" y="60" fill="#888" font-size="10">\\theta ' =  \\theta   - y/f</text>
+        </svg>`
+      },
+      {
+        id: "matrix-refraction",
+        type: "definition",
+        term: "Refraction at flat interface matrix",
+        content: "At a flat interface between media of indices $n_1$ and $n_2$: height unchanged, angle scales by $n_1/n_2$ (paraxial Snell). Matrix: $M = \\begin{bmatrix} 1 & 0 \\\\ 0 & \\frac{n_1}{n_2} \\end{bmatrix}$. Note: $\\det(M) = \\frac{n_1}{n_2}$."
+      },
+      {
+        id: "matrix-curved",
+        type: "definition",
+        term: "Refraction at curved interface",
+        content: "A spherical surface of radius $R$ separating $n_1$ and $n_2$: $M = \\begin{bmatrix} 1 & 0 \\\\ \\frac{n_1-n_2}{n_2 R} & \\frac{n_1}{n_2} \\end{bmatrix}$. Sign convention: $R > 0$ if center of curvature is to the right (convex toward incoming light). This is the building block for lenses."
+      },
+      {
+        id: "q-compose",
+        type: "question",
+        content: "A ray propagates distance d_1, passes through a thin lens of focal length f, then propagates distance d_2. What is the system matrix?",
+        answer: "Multiply right to left: $M = M_{d_2} \\cdot  M_{lens} \\cdot  M_{d_1}$ = $\\begin{bmatrix} 1 & d_2 \\\\ 0 & 1 \\end{bmatrix} \\cdot \\begin{bmatrix} 1 & 0 \\\\ -\\frac{1}{f} & 1 \\end{bmatrix} \\cdot \\begin{bmatrix} 1 & d_1 \\\\ 0 & 1 \\end{bmatrix}$. Work it out: the B element gives the focal length condition for imaging."
+      },
+      {
+        id: "imaging-condition",
+        type: "key-insight",
+        term: "The imaging condition",
+        content: "A system images (all rays from a point converge to a point) when the <strong>B element of the system matrix is zero</strong>. If $B = 0$, then $y_2 = A \\cdot  y_1$ regardless of input angle—all rays from $y_1$ arrive at the same $y_2$. The magnification is $m = A$."
+      },
+      {
+        id: "phil-berkeley",
+        type: "philosophy",
+        term: "George Berkeley (1685-1753)",
+        content: "Berkeley asked: how do we perceive depth from flat retinal images? His answer: we learn to associate blur, convergence, and other cues with distance. Optical systems create images; perception interprets them. AR/VR must respect these cues or create discomfort (vergence-accommodation conflict)."
+      },
+      {
+        id: "cardinal-intro",
+        type: "concept",
+        term: "Cardinal points",
+        content: "Any optical system (however complex) can be characterized by six <strong>cardinal points</strong> on the axis: two focal points (F, F'), two principal points (H, H'), and two nodal points (N, N'). These encode the system's imaging behavior. For systems in air, nodal points coincide with principal points."
+      },
+      {
+        id: "focal-points",
+        type: "definition",
+        term: "Focal points (F, F')",
+        content: "The <strong>front focal point F</strong>: rays from F emerge parallel (collimated). The <strong>back focal point F'</strong>: parallel incident rays converge to F'. The distance from principal point to focal point is the <strong>effective focal length (EFL)</strong>. For a thin lens in air, F and F' are equidistant from the lens."
+      },
+      {
+        id: "principal-planes",
+        type: "definition",
+        term: "Principal planes (H, H')",
+        content: "Planes where refraction 'effectively happens.' A ray entering at height $y$ at the front principal plane H exits at the same height $y$ at the back principal plane H'. The system acts like a thin lens located at the principal planes. Real thick systems have separated H and H'."
+      },
+      {
+        id: "diagram-cardinal",
+        type: "diagram",
+        term: "Cardinal points of a thick lens",
+        content: "For a thick lens, H and H' are inside the glass. Focal lengths are measured from principal planes, not physical surfaces.",
+        image: `<svg viewBox="0 0 300 180" style="max-width:280px">
+          <line x1="20" y1="90" x2="280" y2="90" stroke="#444" stroke-width="1"/>
+          <path d="M 120 40 Q 100 90 120 140" stroke="#84cc16" stroke-width="2" fill="none"/>
+          <path d="M 180 40 Q 200 90 180 140" stroke="#84cc16" stroke-width="2" fill="none"/>
+          <line x1="120" y1="40" x2="180" y2="40" stroke="#84cc16" stroke-width="2"/>
+          <line x1="120" y1="140" x2="180" y2="140" stroke="#84cc16" stroke-width="2"/>
+          <line x1="135" y1="30" x2="135" y2="150" stroke="#6b9fff" stroke-width="1" stroke-dasharray="4"/>
+          <text x="135" y="165" text-anchor="middle" fill="#6b9fff" font-size="10">H</text>
+          <line x1="165" y1="30" x2="165" y2="150" stroke="#a78bfa" stroke-width="1" stroke-dasharray="4"/>
+          <text x="165" y="165" text-anchor="middle" fill="#a78bfa" font-size="10">H'</text>
+          <circle cx="60" cy="90" r="4" fill="#ef4444"/>
+          <text x="60" y="110" text-anchor="middle" fill="#ef4444" font-size="10">F</text>
+          <circle cx="240" cy="90" r="4" fill="#ef4444"/>
+          <text x="240" y="110" text-anchor="middle" fill="#ef4444" font-size="10">F'</text>
+          <line x1="60" y1="85" x2="135" y2="85" stroke="#888" stroke-width="1"/>
+          <text x="97" y="80" text-anchor="middle" fill="#888" font-size="9">f</text>
+          <line x1="165" y1="95" x2="240" y2="95" stroke="#888" stroke-width="1"/>
+          <text x="202" y="108" text-anchor="middle" fill="#888" font-size="9">f'</text>
+        </svg>`
+      },
+      {
+        id: "lit-dickinson",
+        type: "literature",
+        term: "Emily Dickinson (1830-1886)",
+        content: `<div class="poem">Tell all the truth but tell it slant—<br>Success in Circuit lies<br>Too bright for our infirm Delight<br>The Truth's superb surprise</div>Light tells truth 'slant'—refracted through lenses, focused and magnified. We never see directly; we see through optical systems, including our own eyes.`
+      },
+      {
+        id: "newton-equation",
+        type: "concept",
+        term: "Newtonian imaging equation",
+        content: "Let $x$ = distance from F to object, $x'$ = distance from F' to image. Then: $x \\cdot  x' = f \\cdot  f'$. In air (where $f = f'$): $x \\cdot  x' = f^2$. This is equivalent to the more common $\\frac{1}{s} + \\frac{1}{s'} = \\frac{1}{f}$, but cleaner when measured from focal points."
+      },
+      {
+        id: "stops-intro",
+        type: "concept",
+        term: "Stops and pupils",
+        content: "Every optical system has <strong>apertures</strong> (openings) that limit which rays pass. The <strong>aperture stop</strong> is the aperture that most limits the cone of rays from an on-axis object point. Its image in object space is the <strong>entrance pupil</strong>; its image in image space is the <strong>exit pupil</strong>. Understanding pupils is essential for AR/VR eyebox design."
+      },
+      {
+        id: "aperture-stop",
+        type: "definition",
+        term: "Aperture stop",
+        content: "The physical aperture in the system that limits the light-gathering ability. For a camera lens, it's usually the iris diaphragm. For the human eye, it's the pupil (controlled by the iris). The aperture stop determines the system's <strong>f-number</strong> and <strong>depth of field</strong>."
+      },
+      {
+        id: "entrance-pupil",
+        type: "definition",
+        term: "Entrance pupil",
+        content: "The image of the aperture stop as seen from object space (looking into the system from the front). This is where you should place your eye or light source for maximum light collection. In a camera, looking at the front of the lens, you see the entrance pupil (not the physical iris, but its image through the front elements)."
+      },
+      {
+        id: "exit-pupil",
+        type: "definition",
+        term: "Exit pupil",
+        content: "The image of the aperture stop in image space. For visual instruments (binoculars, microscopes, AR displays), your eye must be at the exit pupil to see the full field. The exit pupil diameter and position are critical: if your eye pupil doesn't overlap the exit pupil, you see only part of the image."
+      },
+      {
+        id: "q-pupil",
+        type: "question",
+        content: "A telescope has a 50mm objective and 10x magnification. Where is the exit pupil and what is its diameter?",
+        answer: "Exit pupil diameter = objective diameter / magnification = 50mm/10 = 5mm. It's located at the focal point of the eyepiece. Your eye's ~7mm max pupil can capture all the light; the 5mm exit pupil fits comfortably."
+      },
+      {
+        id: "eyebox-def",
+        type: "definition",
+        term: "Eyebox",
+        content: "The region in space where the exit pupil (or its expansion) allows viewing the full image. For AR/VR headsets, the eyebox must be large enough that normal eye movement doesn't lose the image. A small eyebox requires precise head alignment; a large eyebox allows freedom. Exit pupil expansion (EPE) techniques enlarge the eyebox."
+      },
+      {
+        id: "field-stop",
+        type: "definition",
+        term: "Field stop",
+        content: "The aperture that limits the <strong>field of view</strong> (FOV)—how wide an angular range the system can image. For cameras, it's the film/sensor edge. For your eye, it's the retina edge. The field stop's image in object space defines the angular extent you can see."
+      },
+      {
+        id: "diagram-stops",
+        type: "diagram",
+        term: "Aperture stop vs field stop",
+        content: "The aperture stop limits brightness (how much light per point). The field stop limits extent (how wide you can see).",
+        image: `<svg viewBox="0 0 300 160" style="max-width:280px">
+          <line x1="20" y1="80" x2="280" y2="80" stroke="#444" stroke-width="1"/>
+          <rect x="60" y="60" width="5" height="40" fill="#ef4444"/>
+          <text x="62" y="115" text-anchor="middle" fill="#ef4444" font-size="9">aperture</text>
+          <text x="62" y="125" text-anchor="middle" fill="#ef4444" font-size="9">stop</text>
+          <ellipse cx="140" cy="80" rx="6" ry="35" fill="none" stroke="#84cc16" stroke-width="2"/>
+          <rect x="220" y="50" width="5" height="60" fill="#fbbf24"/>
+          <text x="222" y="125" text-anchor="middle" fill="#fbbf24" font-size="9">field</text>
+          <text x="222" y="135" text-anchor="middle" fill="#fbbf24" font-size="9">stop</text>
+          <line x1="30" y1="80" x2="60" y2="70" stroke="#6b9fff" stroke-width="1"/>
+          <line x1="60" y1="70" x2="140" y2="60" stroke="#6b9fff" stroke-width="1"/>
+          <line x1="140" y1="60" x2="220" y2="50" stroke="#6b9fff" stroke-width="1"/>
+          <line x1="30" y1="80" x2="60" y2="90" stroke="#6b9fff" stroke-width="1"/>
+          <line x1="60" y1="90" x2="140" y2="100" stroke="#6b9fff" stroke-width="1"/>
+          <line x1="140" y1="100" x2="220" y2="110" stroke="#6b9fff" stroke-width="1"/>
+          <text x="150" y="150" text-anchor="middle" fill="#666" font-size="10">Rays from on-axis point limited by aperture stop</text>
+        </svg>`
+      },
+      {
+        id: "phil-merleau-ponty",
+        type: "philosophy",
+        term: "Maurice Merleau-Ponty (1908-1961)",
+        content: "Merleau-Ponty argued that perception is embodied—we perceive <em>through</em> our body, not despite it. The eye is not a passive camera but an active explorer. Pupils dilate, the lens accommodates, the eye saccades. AR/VR must work <em>with</em> this embodied perception, not fight it."
+      },
+      {
+        id: "vignetting",
+        type: "definition",
+        term: "Vignetting",
+        content: "Darkening toward the edges of an image. Occurs when off-axis ray bundles are partially blocked by apertures other than the aperture stop. Natural vignetting: cos^4 falloff from geometry. Mechanical vignetting: physical clipping. Often intentional in AR to soften edge artifacts."
+      },
+      {
+        id: "lit-blake",
+        type: "literature",
+        term: "William Blake (1757-1827)",
+        content: `<div class="poem">To see a World in a Grain of Sand<br>And a Heaven in a Wild Flower,<br>Hold Infinity in the palm of your hand<br>And Eternity in an hour.</div>Blake imagines infinite vision from finite apertures. The aperture stop limits light, but not meaning. A small eyebox can still reveal vast virtual worlds.`
+      },
+      {
+        id: "fnumber-def",
+        type: "definition",
+        term: "f-number (f/#)",
+        content: "The ratio of focal length to entrance pupil diameter: $f/# = f/D$. A smaller f-number means a larger aperture relative to focal length, gathering more light. f/2 gathers 4x more light than f/4 (area scales as diameter squared). Also affects depth of field: smaller f/# = shallower DOF."
+      },
+      {
+        id: "na-def",
+        type: "definition",
+        term: "Numerical aperture (NA)",
+        content: "The sine of the half-angle of the cone of light that enters or exits the system: $NA = n \\cdot  \\sin(\\theta )$. Related to f/# by $NA \\approx \\frac{1}{2 \\cdot f/\\#}$ for small angles in air. NA determines resolution (higher NA = finer detail) and light-gathering ability."
+      },
+      {
+        id: "q-na-vs-fnumber",
+        type: "question",
+        content: "A lens has f/# = 2. What is its NA (approximately, in air)?",
+        answer: "$NA  \\approx   1/(2 \\cdot  2) = 0.25$. The half-angle is $\\arcsin(0.25)  \\approx   14.$5^\\circ$ $. This is a moderate NA—microscope objectives can reach NA > 1 using oil immersion."
+      },
+      {
+        id: "aberrations-intro",
+        type: "concept",
+        term: "Aberrations (preview)",
+        content: "The paraxial approximation is a lie—real systems have $\\sin(\\theta ) \\neq   \\theta  $. Deviations from perfect imaging are <strong>aberrations</strong>. Five primary (Seidel) aberrations: spherical, coma, astigmatism, field curvature, distortion. Plus chromatic aberration (wavelength dependence). Understanding aberrations is key to lens design and understanding display limitations."
+      },
+      {
+        id: "telescope-basic",
+        type: "concept",
+        term: "Basic telescope",
+        content: "Two lenses: objective (long focal length f_1) and eyepiece (short focal length f_2), separated by f_1 + f_2. Parallel rays in, parallel rays out (afocal). Angular magnification: $M = -\\frac{f_1}{f_2}$. The exit pupil is the image of the objective through the eyepiece—this is where your eye goes.",
+        image: `<svg viewBox="0 0 300 150" style="max-width:280px">
+          <line x1="20" y1="75" x2="280" y2="75" stroke="#444" stroke-width="1"/>
+          <ellipse cx="80" cy="75" rx="6" ry="40" fill="none" stroke="#84cc16" stroke-width="2"/>
+          <text x="80" y="125" text-anchor="middle" fill="#888" font-size="9">objective f_1</text>
+          <ellipse cx="220" cy="75" rx="4" ry="25" fill="none" stroke="#84cc16" stroke-width="2"/>
+          <text x="220" y="115" text-anchor="middle" fill="#888" font-size="9">eyepiece f_2</text>
+          <line x1="20" y1="55" x2="80" y2="55" stroke="#6b9fff" stroke-width="1.5"/>
+          <line x1="80" y1="55" x2="220" y2="75" stroke="#6b9fff" stroke-width="1.5"/>
+          <line x1="220" y1="75" x2="260" y2="85" stroke="#6b9fff" stroke-width="1.5"/>
+          <line x1="20" y1="95" x2="80" y2="95" stroke="#6b9fff" stroke-width="1.5"/>
+          <line x1="80" y1="95" x2="220" y2="75" stroke="#6b9fff" stroke-width="1.5"/>
+          <line x1="220" y1="75" x2="260" y2="65" stroke="#6b9fff" stroke-width="1.5"/>
+          <line x1="250" y1="60" x2="250" y2="90" stroke="#ef4444" stroke-width="1" stroke-dasharray="3"/>
+          <text x="260" y="78" fill="#ef4444" font-size="8">exit</text>
+          <text x="260" y="88" fill="#ef4444" font-size="8">pupil</text>
+        </svg>`
+      },
+      {
+        id: "microscope-basic",
+        type: "concept",
+        term: "Basic microscope",
+        content: "Objective creates a real magnified image at distance (tube length). Eyepiece acts as magnifier to view that image. Total magnification = objective mag \\times  eyepiece mag. Unlike telescopes, microscopes image close objects and have finite conjugates. NA of objective determines resolution."
+      },
+      {
+        id: "human-eye",
+        type: "concept",
+        term: "The human eye",
+        content: "Cornea provides most refractive power (~43 diopters). Lens provides adjustable power (~15-25 diopters) for accommodation. Iris controls pupil (2-8mm). Retina is the detector (field stop). The eye accommodates: lens changes shape to focus at different distances. Range decreases with age (presbyopia)."
+      },
+      {
+        id: "lit-neruda",
+        type: "literature",
+        term: "Pablo Neruda (1904-1973)",
+        content: `<div class="poem">And it was at that age... Poetry arrived<br>in search of me. I don't know, I don't know where<br>it came from, from winter or a river.</div>From 'Poetry.' Neruda describes how poetry found him unbidden. Light similarly arrives—we don't summon it, we receive it. The optical system doesn't create; it channels what arrives.`
+      },
+      {
+        id: "accommodation",
+        type: "definition",
+        term: "Accommodation",
+        content: "The eye's ability to change focus by changing lens shape. Ciliary muscles contract $\\rightarrow$  lens thickens $\\rightarrow$  more optical power $\\rightarrow$  focus closer. Relaxed: focus at infinity. Range: near point (~10cm young adult) to infinity. <strong>AR/VR challenge</strong>: virtual images at optical infinity but vergence says 'close'—this mismatch causes discomfort."
+      },
+      {
+        id: "vergence-def",
+        type: "definition",
+        term: "Vergence",
+        content: "The rotation of the eyes to point at the same object. For close objects, eyes rotate inward (converge). For distant objects, eyes are nearly parallel. The brain uses vergence angle to estimate distance. Vergence and accommodation are neurally linked—they normally change together."
+      },
+      {
+        id: "vac-conflict",
+        type: "key-insight",
+        term: "Vergence-accommodation conflict",
+        content: "<strong>The central perceptual problem in AR/VR.</strong> The virtual image is at a fixed optical distance (often ~2m or infinity), so accommodation stays constant. But stereoscopic 3D makes objects appear at varying depths, triggering vergence changes. The normal link between vergence and accommodation is broken. Result: eye strain, headaches, difficulty fusing images. Solving VAC is a major research frontier."
+      },
+      {
+        id: "q-vac",
+        type: "question",
+        content: "A VR headset shows a virtual ball at apparent distance 30cm (via stereo disparity). The optical image is at 2m. What's the conflict?",
+        answer: "Your eyes converge to 30cm (close), but accommodate to 2m (far). These normally match. The mismatch causes the ciliary muscles and vergence system to 'fight.' Extended use causes fatigue."
+      },
+      {
+        id: "diopter-def",
+        type: "definition",
+        term: "Diopter",
+        content: "Unit of optical power: $P = \\frac{1}{f}$ where f is focal length in meters. A 0.5m focal length lens has power 2 diopters. The eye's total power is ~60 diopters. Additive: two thin lenses in contact have combined power $P_{total} = P_1 + P_2$. Accommodation range is measured in diopters."
+      },
+      {
+        id: "part1-summary",
+        type: "key-insight",
+        term: "Part I Summary",
+        content: "Ray optics: light as straight lines bent at interfaces. <strong>Fermat's principle</strong> $\\rightarrow$  Snell's law $\\rightarrow$  TIR (basis of waveguides). <strong>ABCD matrices</strong>: linear algebra for paraxial systems. <strong>Cardinal points</strong>: any system characterized by F, F', H, H'. <strong>Stops and pupils</strong>: aperture stop limits brightness, entrance/exit pupils determine eye position. <strong>Eyebox</strong>: critical for AR/VR. <strong>VAC</strong>: the fundamental perceptual problem."
+      },
+
+      // === PART II PREVIEW ===
+      {
+        id: "wave-preview",
+        type: "concept",
+        term: "Coming next: Wave Optics",
+        content: "Ray optics fails when features approach the wavelength. Next: <strong>Huygens-Fresnel principle</strong>, diffraction regimes, interference. These underpin holography and diffractive optical elements—the heart of modern AR waveguides."
+      },
+      {
+        id: "lit-rilke",
+        type: "literature",
+        term: "Rainer Maria Rilke (1875-1926)",
+        content: `<div class="poem">I live my life in widening circles<br>that reach out across the world.<br>I may not complete this last one<br>but I give myself to it.</div>From the Book of Hours. Huygens imagined light as widening circles—spherical wavelets expanding from every point. We'll see how these circles interfere to create diffraction patterns and holograms.`
+      },
+
+      // === PART II: WAVE OPTICS ===
+      {
+        id: "wave-nature",
+        type: "key-insight",
+        term: "Light is a wave",
+        content: "Light is an electromagnetic wave: oscillating electric and magnetic fields propagating through space. In vacuum, speed $c = 3\\times 10^8 m/s$. Wavelength $\\lambda $ and frequency $\\nu $ related by $c =  \\lambda  \\nu $. Visible light: $\\lambda   \\approx   400-700 nm$. The wave nature explains interference, diffraction, and holography—phenomena ray optics cannot."
+      },
+      {
+        id: "wave-equation",
+        type: "foundations",
+        term: "The wave equation",
+        content: "From Maxwell's equations in vacuum: $\\nabla^2 E = \\frac{1}{c^2} \\frac{\\partial^2 E}{\\partial t^2}$. Solutions are traveling waves. A monochromatic plane wave: $E(r,t) = E_0 \\exp(i(k\\cdot r - \\omega t))$ where $k$ is the wave vector (|k| = \\frac{2\\pi}{\\lambda}), $\\omega = 2\\pi\\nu$ is angular frequency. You know this from signal processing—same math, different domain."
+      },
+      {
+        id: "complex-amplitude",
+        type: "definition",
+        term: "Complex amplitude",
+        content: "For monochromatic light, the time dependence $\\\\exp(-i\\omega t)$ is common to all points. Factor it out: $E(r,t) = U(r)\\\\exp(-i\\omega t)$. The <strong>complex amplitude</strong> $U(r)$ encodes both amplitude and phase at each point. All wave optics reduces to finding $U(r)$. Intensity: $I = |U|^2$."
+      },
+      {
+        id: "phil-huygens",
+        type: "philosophy",
+        term: "Christiaan Huygens (1629-1695)",
+        content: "Huygens proposed: every point on a wavefront acts as a source of secondary spherical wavelets. The new wavefront is the envelope of these wavelets. This was a hypothesis, not derived from first principles. Fresnel later showed it works because of the wave equation—Huygens was right for reasons he couldn't prove."
+      },
+      {
+        id: "huygens-fresnel",
+        type: "concept",
+        term: "Huygens-Fresnel principle",
+        content: "To find the field at point P: sum contributions from all points on a wavefront. Each point emits a spherical wavelet $\\exp(ikr)/r$. The field at P is the integral over the wavefront, weighted by an obliquity factor. This integral is the foundation of diffraction theory. It's a convolution—your signal processing intuition applies."
+      },
+      {
+        id: "superposition",
+        type: "definition",
+        term: "Superposition principle",
+        content: "When waves overlap, their complex amplitudes add: $U_{total} = U_1 + U_2 + ...$. The intensity $I = |U_{total}|^2$ includes cross terms: $I = |U_1|^2 + |U_2|^2 + 2Re(U_1U_2*)$. The cross term is <strong>interference</strong>. It can be constructive (bright) or destructive (dark) depending on relative phase."
+      },
+      {
+        id: "interference-condition",
+        type: "key-insight",
+        term: "Interference conditions",
+        content: "<strong>Constructive:</strong> path difference = integer wavelengths ($\\Delta  = m\\lambda $). Phases align, amplitudes add. <strong>Destructive:</strong> path difference = half-integer wavelengths ($\\Delta  = (m+½)\\lambda $). Phases oppose, amplitudes cancel. Interference requires <strong>coherence</strong>: a stable phase relationship between the waves."
+      },
+      {
+        id: "lit-shakespeare-tempest",
+        type: "literature",
+        term: "Shakespeare, The Tempest",
+        content: `<div class="poem">We are such stuff<br>As dreams are made on, and our little life<br>Is rounded with a sleep.</div>Prospero's vision of reality as insubstantial. Interference patterns are similarly ethereal—shift the phase slightly and bright becomes dark. The pattern depends on relationships, not substances.`
+      },
+      {
+        id: "youngs-slits",
+        type: "concept",
+        term: "Young's double slit",
+        content: "Two narrow slits separated by distance $d$, illuminated by coherent light. At a screen distance $L$ away, the path difference to angle $\\theta $ is $d \\sin(\\theta )$. Bright fringes when $d \\sin(\\theta ) = m\\lambda $. Fringe spacing: $\\Delta y =  \\lambda  L/d$. This experiment proved light's wave nature (1801).",
+        image: `<svg viewBox="0 0 300 180" style="max-width:280px">
+          <rect x="80" y="20" width="8" height="60" fill="#444"/>
+          <rect x="80" y="100" width="8" height="60" fill="#444"/>
+          <line x1="20" y1="90" x2="80" y2="90" stroke="#6b9fff" stroke-width="2"/>
+          <line x1="88" y1="70" x2="250" y2="30" stroke="#6b9fff" stroke-width="1" opacity="0.5"/>
+          <line x1="88" y1="70" x2="250" y2="90" stroke="#6b9fff" stroke-width="1" opacity="0.5"/>
+          <line x1="88" y1="70" x2="250" y2="150" stroke="#6b9fff" stroke-width="1" opacity="0.5"/>
+          <line x1="88" y1="110" x2="250" y2="30" stroke="#a78bfa" stroke-width="1" opacity="0.5"/>
+          <line x1="88" y1="110" x2="250" y2="90" stroke="#a78bfa" stroke-width="1" opacity="0.5"/>
+          <line x1="88" y1="110" x2="250" y2="150" stroke="#a78bfa" stroke-width="1" opacity="0.5"/>
+          <rect x="250" y="20" width="8" height="140" fill="#1a1a1a" stroke="#666"/>
+          <line x1="254" y1="30" x2="254" y2="35" stroke="#fff" stroke-width="3"/>
+          <line x1="254" y1="55" x2="254" y2="65" stroke="#fff" stroke-width="3"/>
+          <line x1="254" y1="85" x2="254" y2="95" stroke="#fff" stroke-width="3"/>
+          <line x1="254" y1="115" x2="254" y2="125" stroke="#fff" stroke-width="3"/>
+          <line x1="254" y1="145" x2="254" y2="150" stroke="#fff" stroke-width="3"/>
+          <text x="84" y="95" text-anchor="middle" fill="#888" font-size="9">d</text>
+          <text x="270" y="95" fill="#888" font-size="9">fringes</text>
+          <text x="150" y="175" text-anchor="middle" fill="#666" font-size="10">Bright where path difference = m\\lambda </text>
+        </svg>`
+      },
+      {
+        id: "q-double-slit",
+        type: "question",
+        content: "Green light (\\lambda  = 532nm) passes through slits separated by 0.1mm. Screen is 1m away. What is the fringe spacing?",
+        answer: "$\\Delta y =  \\lambda  L/d = (532\\times 10^{-}^9)(1)/(10^{-}^4) = 5.32\\times 10^{-}^3 m = 5.32 mm$. About 5mm between bright fringes—easily visible."
+      },
+      {
+        id: "diffraction-def",
+        type: "definition",
+        term: "Diffraction",
+        content: "The bending and spreading of waves around obstacles or through apertures. Occurs when wave encounters a feature comparable to its wavelength. Not a separate phenomenon from interference—diffraction <em>is</em> interference of wavelets from different parts of an aperture. Huygens-Fresnel explains both."
+      },
+      {
+        id: "fresnel-number",
+        type: "definition",
+        term: "Fresnel number",
+        content: "The dimensionless quantity $F = \\frac{a^2}{\\lambda z}$ where $a$ is aperture size and $z$ is propagation distance. Determines the diffraction regime: <strong>F >> 1: Fresnel (near-field)</strong>—complex patterns, shadow edges visible. <strong>F << 1: Fraunhofer (far-field)</strong>—simple patterns, Fourier transform relationship."
+      },
+      {
+        id: "regimes-insight",
+        type: "key-insight",
+        term: "Two diffraction regimes",
+        content: "<strong>Fresnel (near-field):</strong> Observation close to aperture. Wavefront curvature matters. Complex integral with quadratic phase. Patterns depend on exact distance. <strong>Fraunhofer (far-field):</strong> Observation far from aperture. Wavefront effectively flat. The diffracted field is the <strong>Fourier transform</strong> of the aperture. This Fourier relationship is the heart of Fourier optics."
+      },
+      {
+        id: "fraunhofer-ft",
+        type: "concept",
+        term: "Fraunhofer diffraction = Fourier transform",
+        content: "In the far field, the complex amplitude at angle $(\\theta _x,  \\theta  _y)$ is proportional to the 2D Fourier transform of the aperture function, evaluated at spatial frequency $(\\theta _x/\\lambda ,  \\theta  _y/\\lambda )$. A slit gives a sinc. A circular aperture gives an Airy pattern. Your Fourier intuition from signal processing transfers directly."
+      },
+      {
+        id: "lit-borges",
+        type: "literature",
+        term: "Jorge Luis Borges (1899-1986)",
+        content: `<div class="poem">Time is the substance I am made of.<br>Time is a river which sweeps me along,<br>but I am the river.</div>From 'A New Refutation of Time.' The Fourier transform decomposes a signal into frequencies—time becomes frequency. Similarly, diffraction decomposes a wavefront into angles. Space becomes spatial frequency. The wave is both.`
+      },
+      {
+        id: "single-slit",
+        type: "concept",
+        term: "Single slit diffraction",
+        content: "A slit of width $a$: Fraunhofer pattern is $I(\\theta ) \\propto  sinc^2(\\pi a \\sin(\\theta )/\\lambda )$. Central maximum width (first zeros at $\\sin(\\theta ) = ±\\lambda /a$). Narrower slit $\\rightarrow$  wider diffraction pattern (inverse relationship, like time-bandwidth). This is why small apertures blur images.",
+        image: `<svg viewBox="0 0 300 160" style="max-width:280px">
+          <line x1="20" y1="80" x2="280" y2="80" stroke="#444" stroke-width="1"/>
+          <path d="M 30 80 Q 80 80 100 20 Q 110 0 120 20 Q 140 80 150 140 Q 155 155 160 140 Q 170 80 185 50 Q 190 40 195 50 Q 205 80 215 100 Q 218 108 221 100 Q 228 80 240 70 Q 243 67 246 70 Q 253 80 270 78" stroke="#6b9fff" stroke-width="2" fill="none"/>
+          <line x1="100" y1="85" x2="140" y2="85" stroke="#888" stroke-width="1"/>
+          <text x="120" y="100" text-anchor="middle" fill="#888" font-size="9">2\\lambda /a</text>
+          <text x="120" y="30" text-anchor="middle" fill="#6b9fff" font-size="10">central max</text>
+          <text x="150" y="150" text-anchor="middle" fill="#666" font-size="10">I(\\theta ) \\propto  sinc^2(\\pi a sin\\theta  /  \\lambda  )</text>
+        </svg>`
+      },
+      {
+        id: "circular-aperture",
+        type: "concept",
+        term: "Circular aperture: Airy pattern",
+        content: "A circular aperture of diameter $D$: the Fraunhofer pattern is an <strong>Airy disk</strong>—a bright central spot surrounded by faint rings. First dark ring at $\\sin(\\theta ) = 1.22\\lambda /D$. The Airy disk determines the resolution limit of telescopes, microscopes, and eyes. It's the 2D analog of sinc^2."
+      },
+      {
+        id: "rayleigh-criterion",
+        type: "definition",
+        term: "Rayleigh criterion",
+        content: "Two point sources are 'just resolved' when the center of one Airy disk falls on the first dark ring of the other. Angular resolution: $\\theta _{min} = 1.22\\lambda /D$. Larger aperture $\\rightarrow$  better resolution. This is why telescopes are big and why your pupil dilates in dim light (sacrificing resolution for light)."
+      },
+      {
+        id: "q-resolution",
+        type: "question",
+        content: "The human eye has a pupil of ~3mm in daylight. At  \\lambda   = 550nm, what is the angular resolution limit?",
+        answer: "$\\theta _{min} = 1.22 \\times  (550\\times 10^{-}^9)/(3\\times 10^{-}^3) = 2.2\\times 10^{-}^4 rad  \\approx   0.76 arcmin$. About 1 arcminute—roughly matches the angular size of a 1mm object at 3m. Your eye is diffraction-limited in good conditions."
+      },
+      {
+        id: "phil-fourier",
+        type: "philosophy",
+        term: "Joseph Fourier (1768-1830)",
+        content: "Fourier showed that any periodic function can be decomposed into sines and cosines. His contemporaries doubted this—how could discontinuous functions come from smooth sines? The proof came later. Fourier optics applies this: any aperture is a sum of gratings, each diffracting to a specific angle."
+      },
+      {
+        id: "diffraction-grating",
+        type: "definition",
+        term: "Diffraction grating",
+        content: "A periodic array of slits (or grooves). Period $d$. The grating equation: $d \\sin(\\theta _m) = m\\lambda $ for integer $m$ (diffraction orders). Different wavelengths diffract to different angles—this separates colors (spectrometer). Gratings are key to AR waveguides: they couple light in and out."
+      },
+      {
+        id: "grating-equation",
+        type: "concept",
+        term: "Understanding the grating equation",
+        content: "Why $d \\sin(\\theta ) = m\\lambda $? Adjacent slits must have path difference = integer wavelengths for constructive interference. Path difference = $d \\sin(\\theta )$. So bright spots at angles where this equals $m\\lambda $. The zeroth order (m=0) is straight through. Higher orders bend more.",
+        image: `<svg viewBox="0 0 300 180" style="max-width:280px">
+          <line x1="50" y1="20" x2="50" y2="160" stroke="#84cc16" stroke-width="2"/>
+          <line x1="90" y1="20" x2="90" y2="160" stroke="#84cc16" stroke-width="2"/>
+          <line x1="130" y1="20" x2="130" y2="160" stroke="#84cc16" stroke-width="2"/>
+          <line x1="170" y1="20" x2="170" y2="160" stroke="#84cc16" stroke-width="2"/>
+          <line x1="50" y1="90" x2="250" y2="90" stroke="#6b9fff" stroke-width="1.5" opacity="0.7"/>
+          <text x="260" y="93" fill="#6b9fff" font-size="9">m=0</text>
+          <line x1="50" y1="90" x2="250" y2="50" stroke="#a78bfa" stroke-width="1.5" opacity="0.7"/>
+          <text x="260" y="53" fill="#a78bfa" font-size="9">m=1</text>
+          <line x1="50" y1="90" x2="250" y2="130" stroke="#a78bfa" stroke-width="1.5" opacity="0.7"/>
+          <text x="260" y="133" fill="#a78bfa" font-size="9">m=-1</text>
+          <line x1="50" y1="110" x2="90" y2="110" stroke="#888" stroke-width="1"/>
+          <text x="70" y="125" text-anchor="middle" fill="#888" font-size="9">d</text>
+          <text x="150" y="175" text-anchor="middle" fill="#666" font-size="10">d \\sin(\\theta ) = m\\lambda </text>
+        </svg>`
+      },
+      {
+        id: "lit-hafiz",
+        type: "literature",
+        term: "Hafiz (1315-1390)",
+        content: `<div class="poem">I wish I could show you,<br>when you are lonely or in darkness,<br>the astonishing light of your own being.</div>The Persian poet Hafiz. A grating splits white light into its spectrum—revealing the hidden colors that were there all along. Fourier analysis reveals the hidden frequencies. Both show the astonishing structure within.`
+      },
+      {
+        id: "blazed-grating",
+        type: "definition",
+        term: "Blazed grating",
+        content: "A grating with tilted groove facets. The tilt angle (blaze angle) directs most light into a specific diffraction order rather than spreading it among all orders. Efficiency can exceed 80% in the blazed order. Used in spectrometers and AR waveguides to maximize light in the desired direction."
+      },
+      {
+        id: "fresnel-diffraction",
+        type: "concept",
+        term: "Fresnel diffraction",
+        content: "Near-field diffraction: can't ignore wavefront curvature. The integral includes a quadratic phase term $\\exp\\left(\\frac{i\\pi(x^2 + y^2)}{\\lambda z}\\right)$. This is a Fresnel transform—a Fourier transform with chirp. Patterns are complex: bright and dark fringes near edges, not just a simple transform. Relevant for propagation over short distances."
+      },
+      {
+        id: "fresnel-zones",
+        type: "definition",
+        term: "Fresnel zones",
+        content: "Divide a wavefront into annular zones where successive zones differ by  \\lambda  /2 in path length to the observation point. Adjacent zones interfere destructively. The first zone (central disk) contributes most of the field. Blocking alternate zones (a <strong>zone plate</strong>) creates constructive interference—a lens without refraction!"
+      },
+      {
+        id: "zone-plate",
+        type: "concept",
+        term: "Fresnel zone plate",
+        content: "Concentric rings that block (or phase-shift) alternate Fresnel zones. Acts as a lens: focuses light by diffraction. Focal length $f = r_1^2/\\lambda $ where $r_1$ is the first zone radius. Unlike refractive lenses, zone plates are flat and can be fabricated lithographically. Used in X-ray optics (can't make X-ray lenses).",
+        image: `<svg viewBox="0 0 200 200" style="max-width:180px">
+          <circle cx="100" cy="100" r="90" fill="#000" stroke="#fff" stroke-width="1"/>
+          <circle cx="100" cy="100" r="80" fill="#fff"/>
+          <circle cx="100" cy="100" r="70" fill="#000"/>
+          <circle cx="100" cy="100" r="58" fill="#fff"/>
+          <circle cx="100" cy="100" r="45" fill="#000"/>
+          <circle cx="100" cy="100" r="30" fill="#fff"/>
+          <circle cx="100" cy="100" r="12" fill="#000"/>
+          <text x="100" y="195" text-anchor="middle" fill="#666" font-size="10">Fresnel zone plate: diffractive lens</text>
+        </svg>`
+      },
+      {
+        id: "thin-film-intro",
+        type: "concept",
+        term: "Thin film interference",
+        content: "Light hitting a thin transparent film (thickness $t$, index $n$) reflects from top and bottom surfaces. The two reflected waves interfere. Path difference = $2nt \\cos(\\theta )$ (twice through film at angle). Constructive/destructive interference creates colors (soap bubbles, oil slicks) and is the basis of anti-reflection coatings."
+      },
+      {
+        id: "phase-shift-reflection",
+        type: "key-insight",
+        term: "Phase shift on reflection",
+        content: "When light reflects from a higher-index medium, it undergoes a <strong>\\pi  phase shift</strong> (half wavelength). From lower-index: no phase shift. For a film on glass: top reflection has  \\pi   shift, bottom doesn't (or vice versa). You must account for these shifts when calculating interference conditions."
+      },
+      {
+        id: "ar-coating",
+        type: "concept",
+        term: "Anti-reflection coating",
+        content: "A quarter-wave layer ($t = \\frac{\\lambda}{4n}$) of intermediate-index material. The two reflections are out of phase by  \\pi   (from thickness) plus possibly  \\pi   (from index), totaling 2\\pi  or 0. With proper index choice, they cancel: zero reflection. Index should be $n = \\sqrt{n_1n_2}$. MgF_2 on glass reduces reflection from ~4% to ~1%."
+      },
+      {
+        id: "q-thin-film",
+        type: "question",
+        content: "A soap film (n=1.33) appears bright green (\\lambda =520nm) at normal incidence. What is a possible film thickness?",
+        answer: "For constructive interference with  \\pi   shift at one surface: $2nt = (m + ½)\\lambda $. Minimum thickness: $t =  \\lambda  /(4n) = 520/(4\\times 1.33)  \\approx   98nm$. Or $t = 3\\lambda /(4n)  \\approx   293nm$, etc."
+      },
+      {
+        id: "lit-yeats",
+        type: "literature",
+        term: "W.B. Yeats (1865-1939)",
+        content: `<div class="poem">Had I the heavens' embroidered cloths,<br>Enwrought with golden and silver light,<br>The blue and the dim and the dark cloths<br>Of night and light and the half-light...</div>From 'Aedh Wishes for the Cloths of Heaven.' Thin films embroider light into color—the iridescence of butterfly wings, peacock feathers, oil on water. Interference weaves the spectrum.`
+      },
+      {
+        id: "fresnel-equations-intro",
+        type: "concept",
+        term: "Fresnel equations",
+        content: "The <strong>Fresnel equations</strong> give the amplitude reflection and transmission coefficients at an interface, as functions of angle and polarization. They follow from boundary conditions: tangential E and H must be continuous. Two cases: <strong>s-polarization</strong> (E perpendicular to plane of incidence) and <strong>p-polarization</strong> (E in plane of incidence)."
+      },
+      {
+        id: "s-polarization",
+        type: "definition",
+        term: "s-polarization (TE)",
+        content: "Electric field perpendicular to the plane of incidence (the plane containing incident ray and surface normal). 's' from German 'senkrecht' (perpendicular). Also called TE (transverse electric). At normal incidence, s and p are equivalent. At Brewster's angle, only s-polarized light reflects."
+      },
+      {
+        id: "p-polarization",
+        type: "definition",
+        term: "p-polarization (TM)",
+        content: "Electric field in the plane of incidence. 'p' for parallel (to plane of incidence). Also called TM (transverse magnetic). At Brewster's angle $\\theta _B = \\arctan\\left(\\frac{n_2}{n_1}\\right)$, the reflection coefficient for p-polarization is zero—all p-light transmits. This is used to make polarizers and eliminate glare."
+      },
+      {
+        id: "fresnel-formulas",
+        type: "foundations",
+        term: "Fresnel reflection coefficients",
+        content: "At interface between $n_1$ and $n_2$:<br><br>$r_s = \\frac{n_1\\cos\\theta_1 - n_2\\cos\\theta_2}{n_1\\cos\\theta_1 + n_2\\cos\\theta_2}$<br><br>$r_p = \\frac{n_2\\cos\\theta_1 - n_1\\cos\\theta_2}{n_2\\cos\\theta_1 + n_1\\cos\\theta_2}$<br><br>where $\\theta_2$ is from Snell's law. At normal incidence: $r = \\frac{n_1-n_2}{n_1+n_2}$. Reflectance $R = |r|^2$."
+      },
+      {
+        id: "brewster-angle",
+        type: "definition",
+        term: "Brewster's angle",
+        content: "The angle at which $r_p = 0$: no p-polarized light reflects. Occurs when $\\theta _1 +  \\theta  _2 = 90^{\\circ}$. From Snell: $\\theta _B = \\arctan\\left(\\frac{n_2}{n_1}\\right)$. For air-glass (n=1.5): $\\theta _B  \\approx   56^{\\circ}$. At Brewster's angle, reflected light is purely s-polarized. Glare from water/roads is mostly s-polarized—hence polarized sunglasses."
+      },
+      {
+        id: "diagram-fresnel",
+        type: "diagram",
+        term: "Fresnel coefficients vs angle",
+        content: "Reflectance for s and p polarizations at an air-glass interface. Note: r_p goes to zero at Brewster's angle, and both go to 1 at grazing incidence.",
+        image: `<svg viewBox="0 0 280 180" style="max-width:260px">
+          <line x1="40" y1="150" x2="260" y2="150" stroke="#666" stroke-width="1"/>
+          <line x1="40" y1="150" x2="40" y2="20" stroke="#666" stroke-width="1"/>
+          <text x="150" y="170" text-anchor="middle" fill="#888" font-size="10">angle  \\theta  _1</text>
+          <text x="25" y="85" fill="#888" font-size="10" transform="rotate(-90 25 85)">R</text>
+          <text x="55" y="165" fill="#888" font-size="9">0^{\\circ}</text>
+          <text x="145" y="165" fill="#888" font-size="9">45^{\\circ}</text>
+          <text x="240" y="165" fill="#888" font-size="9">90^{\\circ}</text>
+          <path d="M 40 145 Q 100 143 150 130 Q 200 100 240 20" stroke="#6b9fff" stroke-width="2" fill="none"/>
+          <text x="200" y="60" fill="#6b9fff" font-size="9">R_s</text>
+          <path d="M 40 145 Q 80 145 120 148 L 135 150 Q 150 145 180 100 Q 220 40 240 20" stroke="#a78bfa" stroke-width="2" fill="none"/>
+          <text x="170" y="120" fill="#a78bfa" font-size="9">R_p</text>
+          <line x1="135" y1="150" x2="135" y2="155" stroke="#ef4444" stroke-width="1"/>
+          <text x="135" y="165" fill="#ef4444" font-size="8">\\theta _B</text>
+          <circle cx="135" cy="150" r="3" fill="#ef4444"/>
+        </svg>`
+      },
+      {
+        id: "q-brewster",
+        type: "question",
+        content: "Light hits water (n=1.33) at Brewster's angle. What is this angle, and what polarization is the reflected light?",
+        answer: "$\\theta _B = \\arctan\\left(\\frac{1.33}{1}\\right)  \\approx   53^{\\circ}$. The reflected light is purely <strong>s-polarized</strong> (horizontal, if the surface is horizontal). This is why polarized sunglasses (blocking horizontal polarization) reduce glare from water."
+      },
+      {
+        id: "phil-fresnel",
+        type: "philosophy",
+        term: "Augustin-Jean Fresnel (1788-1827)",
+        content: "Fresnel developed wave optics despite opposition from the particle theory establishment (backed by Newton's authority). His diffraction theory won the 1819 French Academy prize—a judge tried to refute it by predicting a bright spot at a shadow center, but experiment confirmed it (now called the Arago or Poisson spot). Evidence beats authority."
+      },
+      {
+        id: "evanescent-wave",
+        type: "concept",
+        term: "Evanescent waves",
+        content: "In TIR, no light propagates into the second medium—but the field doesn't abruptly stop. An <strong>evanescent wave</strong> exists: exponentially decaying with distance from interface, decay length ~\\lambda . It carries no energy away but can couple to a nearby surface (<strong>frustrated TIR</strong>). Evanescent coupling is used in waveguide out-couplers."
+      },
+      {
+        id: "coherence-intro",
+        type: "key-insight",
+        term: "Coherence (preview)",
+        content: "Interference requires waves with a stable phase relationship. <strong>Temporal coherence</strong>: how long a wave maintains phase (related to spectral purity). <strong>Spatial coherence</strong>: how far apart two points can be and still interfere (related to source size). Lasers have high coherence; sunlight has low. Holography requires high coherence."
+      },
+      {
+        id: "part2-summary",
+        type: "key-insight",
+        term: "Part II Summary",
+        content: "Wave optics: light as electromagnetic waves with amplitude and phase. <strong>Superposition</strong> $\\rightarrow$  interference (constructive/destructive). <strong>Huygens-Fresnel</strong> $\\rightarrow$  diffraction. <strong>Fraunhofer = Fourier transform</strong>—your signal processing intuition applies. <strong>Gratings</strong>: periodic structures that steer light by wavelength/angle—key to AR. <strong>Thin films</strong>: interference in layers. <strong>Fresnel equations</strong>: reflection depends on angle and polarization. <strong>TIR</strong> + <strong>evanescent waves</strong> $\\rightarrow$  waveguide coupling."
+      },
+
+      // === PART III PREVIEW ===
+      {
+        id: "part3-preview",
+        type: "concept",
+        term: "Coming next: Refractive Index",
+        content: "Why do materials have n > 1? Why does n depend on wavelength? Next: the <strong>Lorentz oscillator model</strong>—electrons as driven harmonic oscillators. This gives dispersion, absorption, and explains why prisms separate colors."
+      },
+      {
+        id: "lit-whitman",
+        type: "literature",
+        term: "Walt Whitman (1819-1892)",
+        content: `<div class="poem">A child said What is the grass? fetching it to me with full hands;<br>How could I answer the child? I do not know what it is any more than he.</div>From 'Song of Myself.' Whitman confronts the irreducible: what <em>is</em> grass? What <em>is</em> light? We describe how it behaves—slows in glass, bends at interfaces. But what slows? Next: we peer into the atom to understand refractive index.`
+      },
+
+      // === PART III: REFRACTIVE INDEX FROM FIRST PRINCIPLES ===
+      {
+        id: "n-mystery",
+        type: "key-insight",
+        term: "The mystery of n > 1",
+        content: "We defined $n = \\frac{c}{v}$. But why does light slow in glass? Nothing actually moves slower than c—photons always travel at c between interactions. The slowing is an <strong>emergent effect</strong>: the light wave drives electron oscillations, which re-radiate with a phase delay. The superposition of incident and re-radiated waves has a slower phase velocity."
+      },
+      {
+        id: "dielectric-response",
+        type: "concept",
+        term: "Dielectric response",
+        content: "In a material, the electric field $E$ displaces bound electrons from nuclei, creating dipoles. The <strong>polarization</strong> $P$ = dipole moment per unit volume. For linear materials: $P = $\\varepsilon$ _0\\chi E$ where $\\chi $ is electric susceptibility. The total displacement field: $D = $\\varepsilon$ _0E + P = $\\varepsilon$ _0(1 + $\\chi$ )E = $\\varepsilon$ _0\\varepsilon _rE$."
+      },
+      {
+        id: "permittivity-n",
+        type: "definition",
+        term: "Permittivity and refractive index",
+        content: "Relative permittivity $\\varepsilon_r = 1 + \\chi$. For non-magnetic materials ($\\mu_r = 1$): $n = \\sqrt{\\varepsilon_r}$. So refractive index comes from how easily electrons are displaced. Higher susceptibility $\\rightarrow$ higher $\\varepsilon_r$ $\\rightarrow$ higher n. Dense materials with many electrons have high n."
+      },
+      {
+        id: "lorentz-model",
+        type: "concept",
+        term: "Lorentz oscillator model",
+        content: "Model an electron as a mass on a spring: bound to the nucleus with spring constant $k$, natural frequency $\\omega_0 = \\sqrt{\\frac{k}{m}}$. Add damping $\\gamma $ (energy loss). Driven by the light's electric field at frequency $\\omega $. Equation of motion: $m(d^2x/dt^2) + m\\gamma (dx/dt) + m\\omega _0^2x = -eE_0\\exp(-i\\omega t)$."
+      },
+      {
+        id: "lorentz-solution",
+        type: "foundations",
+        term: "Driven oscillator solution",
+        content: "Steady-state solution: $x(t) = x_0\\exp(-i\\omega t)$ with amplitude $x_0 = -eE_0/[m(\\omega _0^2 - \\omega ^2 - i\\gamma \\omega )]$. The dipole moment is $p = -ex$. With N electrons per volume: $P = Np = (Ne^2/m) \\cdot  E/(\\omega _0^2 - \\omega ^2 - i\\gamma \\omega )$. This gives a complex, frequency-dependent susceptibility."
+      },
+      {
+        id: "phil-lorentz",
+        type: "philosophy",
+        term: "Hendrik Lorentz (1853-1928)",
+        content: "Lorentz built the bridge between mechanics and electromagnetism. His electron theory explained optical properties from microscopic dynamics—before quantum mechanics. The Lorentz model is 'wrong' (electrons aren't classical balls on springs) but gives the right functional form. Models can be useful without being true."
+      },
+      {
+        id: "complex-susceptibility",
+        type: "definition",
+        term: "Complex susceptibility",
+        content: "From Lorentz: $\\chi(\\omega) = \\frac{Ne^2/\\varepsilon_0 m}{\\omega_0^2 - \\omega^2 - i\\gamma\\omega}$. It's complex because of damping. Separate into real and imaginary parts: $\\chi = \\chi' + i\\chi''$. The real part $\\chi'$ determines refractive index. The imaginary part $\\chi''$ determines absorption."
+      },
+      {
+        id: "complex-n",
+        type: "key-insight",
+        term: "Complex refractive index",
+        content: "Write $\\tilde{n} = n + i\\kappa $ where n is the (real) refractive index and \\kappa  is the <strong>extinction coefficient</strong>. A wave in this medium: $E \\propto \\exp\\left(\\frac{i\\tilde{n}\\omega z}{c}\\right) = \\exp\\left(\\frac{in\\omega z}{c}\\right) \\cdot \\exp\\left(-\\frac{\\kappa\\omega z}{c}\\right)$. The first factor is phase (propagation). The second is amplitude decay (absorption). Intensity decays as $\\exp(-\\alpha z)$ with $\\alpha = \\frac{2\\kappa\\omega}{c}$."
+      },
+      {
+        id: "lit-keats",
+        type: "literature",
+        term: "John Keats (1795-1821)",
+        content: `<div class="poem">Do not all charms fly<br>At the mere touch of cold philosophy?<br>There was an awful rainbow once in heaven:<br>We know her woof, her texture; she is given<br>In the dull catalogue of common things.</div>From 'Lamia.' Keats feared that Newton's prism 'unwove' the rainbow's mystery. But understanding dispersion—how n(\\omega ) separates colors—reveals deeper beauty: the dance of electrons with light.`
+      },
+      {
+        id: "dispersion-def",
+        type: "definition",
+        term: "Dispersion",
+        content: "The dependence of refractive index on wavelength: $n(\\lambda )$. Arises because electron response depends on how close the driving frequency is to resonance. <strong>Normal dispersion</strong>: n increases with frequency (dn/d\\lambda  < 0)—blue bends more than red. <strong>Anomalous dispersion</strong>: near resonance, n can decrease with frequency."
+      },
+      {
+        id: "dispersion-curve",
+        type: "diagram",
+        term: "Dispersion near resonance",
+        content: "Far below resonance: n slowly increases with \\omega . Near resonance: n rises sharply, then drops (anomalous). Above resonance: n < 1 possible. Absorption peaks at resonance.",
+        image: `<svg viewBox="0 0 300 200" style="max-width:280px">
+          <line x1="40" y1="170" x2="280" y2="170" stroke="#666" stroke-width="1"/>
+          <line x1="40" y1="170" x2="40" y2="20" stroke="#666" stroke-width="1"/>
+          <text x="160" y="195" text-anchor="middle" fill="#888" font-size="10">frequency \\omega </text>
+          <text x="15" y="95" fill="#888" font-size="10" transform="rotate(-90 15 95)">n, \\kappa </text>
+          <line x1="40" y1="100" x2="280" y2="100" stroke="#444" stroke-width="1" stroke-dasharray="4"/>
+          <text x="285" y="103" fill="#888" font-size="9">n=1</text>
+          <line x1="150" y1="20" x2="150" y2="170" stroke="#ef4444" stroke-width="1" stroke-dasharray="3"/>
+          <text x="150" y="185" text-anchor="middle" fill="#ef4444" font-size="9">\\omega _0</text>
+          <path d="M 50 110 Q 80 108 110 100 Q 130 90 140 50 Q 145 30 150 95 Q 155 160 160 140 Q 180 110 220 105 Q 260 102 275 100" stroke="#6b9fff" stroke-width="2" fill="none"/>
+          <text x="80" y="85" fill="#6b9fff" font-size="9">n(\\omega )</text>
+          <path d="M 50 165 Q 100 165 130 160 Q 145 130 150 60 Q 155 130 170 160 Q 200 165 275 165" stroke="#a78bfa" stroke-width="2" fill="none"/>
+          <text x="180" y="145" fill="#a78bfa" font-size="9">\\kappa (\\omega )</text>
+        </svg>`
+      },
+      {
+        id: "cauchy-sellmeier",
+        type: "concept",
+        term: "Cauchy and Sellmeier equations",
+        content: "<strong>Cauchy</strong> (empirical): $n(\\lambda ) = A + B/\\lambda ^2 + C/\\lambda ^4 + ...$ Works for transparent materials far from resonances. <strong>Sellmeier</strong> (physically motivated): $n^2(\\lambda ) = 1 + \\Sigma ᵢ Bᵢ\\lambda ^2/(\\lambda ^2 - Cᵢ)$ where Cᵢ are resonance wavelengths. More accurate over wider range. Used in lens design."
+      },
+      {
+        id: "abbe-number",
+        type: "definition",
+        term: "Abbe number",
+        content: "A measure of dispersion: $V = (n_d - 1)/(n_F - n_C)$ where d, F, C are specific spectral lines (yellow, blue, red). High V = low dispersion (crown glass, V~60). Low V = high dispersion (flint glass, V~30). Achromatic lenses combine crown and flint to cancel chromatic aberration."
+      },
+      {
+        id: "chromatic-aberration",
+        type: "definition",
+        term: "Chromatic aberration",
+        content: "Because n(\\lambda ) varies, a lens has different focal lengths for different colors. Blue focuses shorter than red. Result: color fringes in images. Corrected using achromatic doublets (positive crown + negative flint lens) designed so dispersions cancel while powers add."
+      },
+      {
+        id: "q-dispersion",
+        type: "question",
+        content: "Glass has n=1.52 for red and n=1.54 for blue. A prism deflects red light by 30^{\\circ}. Does blue deflect more or less, and why?",
+        answer: "Blue deflects <strong>more</strong>. Higher n means more bending (Snell's law). Blue has higher n, so it bends more at each prism surface. This is why prisms spread white light into a spectrum with violet on the inside of the bend."
+      },
+      {
+        id: "kramers-kronig",
+        type: "concept",
+        term: "Kramers-Kronig relations",
+        content: "The real and imaginary parts of the susceptibility (\\chi ' and $\\chi$ '') are not independent—they're related by integral transforms (Hilbert transforms). If you know the absorption spectrum (\\chi '') at all frequencies, you can compute n(\\omega ). This follows from causality: response can't precede stimulus. Deep connection between dispersion and absorption."
+      },
+      {
+        id: "phil-causality",
+        type: "philosophy",
+        term: "Causality in optics",
+        content: "Kramers-Kronig is a consequence of causality: the polarization at time t depends only on the field at times \\leq  t. This seemingly obvious fact has profound consequences. It constrains what optical responses are physically possible. It also implies that 'superluminal' group velocities (in anomalous dispersion) don't violate causality—information still travels at c or less."
+      },
+      {
+        id: "group-phase-velocity",
+        type: "key-insight",
+        term: "Phase vs group velocity",
+        content: "<strong>Phase velocity</strong> $v_p = \\frac{\\omega}{k} = \\frac{c}{n}$: speed of wavefronts (constant phase). <strong>Group velocity</strong> $v_g = \\frac{d\\omega}{dk}$: speed of the envelope (pulse). In dispersive media, v_g \\neq  v_p. For normal dispersion: v_g < v_p. In anomalous dispersion regions, v_g can exceed c—but this doesn't transmit information faster than light."
+      },
+      {
+        id: "group-velocity-formula",
+        type: "foundations",
+        term: "Group velocity formula",
+        content: "From $k = \\frac{n\\omega}{c}$: $v_g = \\frac{d\\omega}{dk} = \\frac{c}{n + \\omega \\cdot \\frac{dn}{d\\omega}} = \\frac{c}{n - \\lambda \\cdot \\frac{dn}{d\\lambda}}$. In normal dispersion, dn/d\\lambda  < 0, so the denominator > n, and v_g < c/n < c. A pulse spreads as it propagates because different frequencies travel at different speeds—<strong>pulse broadening</strong>."
+      },
+      {
+        id: "lit-eliot",
+        type: "literature",
+        term: "T.S. Eliot (1888-1965)",
+        content: `<div class="poem">At the still point of the turning world. Neither flesh nor fleshless;<br>Neither from nor towards; at the still point, there the dance is.</div>From 'Four Quartets.' Phase velocity is the 'turning'—the wavefronts wheel past. Group velocity is the 'from and towards'—the pulse's journey. At the still point where they merge (non-dispersive media), the dance simplifies.`
+      },
+      {
+        id: "metals-drude",
+        type: "concept",
+        term: "Metals: Drude model",
+        content: "In metals, some electrons are free (not bound). Set \\omega _0 = 0 in the Lorentz model. Result: $\\varepsilon (\\omega ) = 1 - \\omega _p^2/(\\omega ^2 + i\\gamma \\omega )$ where $\\omega _p = \\sqrt{Ne^2/\\varepsilon _0m}$ is the <strong>plasma frequency</strong>. Below \\omega _p: $\\varepsilon$ < 0, k is imaginary, waves can't propagate, metal reflects. Above \\omega _p: metal becomes transparent."
+      },
+      {
+        id: "plasma-frequency",
+        type: "definition",
+        term: "Plasma frequency",
+        content: "The frequency below which a metal (or plasma) reflects EM waves: $\\omega _p = \\sqrt{Ne^2/\\varepsilon _0m}$. For typical metals, \\omega _p is in the UV (~10^1^6 Hz). Visible light (\\omega  < \\omega _p) is reflected—this is why metals are shiny. UV (\\omega  > \\omega _p) can penetrate—metals are UV-transparent."
+      },
+      {
+        id: "why-metals-shiny",
+        type: "key-insight",
+        term: "Why metals are shiny",
+        content: "Free electrons oscillate in response to the incident field, but below \\omega _p they oscillate out of phase, creating a field that cancels the incident wave. The wave can't penetrate—it reflects. The reflection is specular because the electron sea is spatially uniform. Color of metal depends on where \\omega _p falls and on interband transitions."
+      },
+      {
+        id: "q-plasma",
+        type: "question",
+        content: "A metal has plasma frequency corresponding to  \\lambda  _p = 200nm (UV). Will it reflect or transmit visible light (\\lambda  = 500nm)?",
+        answer: "It will <strong>reflect</strong>. Visible  \\lambda   = 500nm corresponds to \\omega  = 2\\pi c/\\lambda , which is lower than \\omega _p (since 500nm > 200nm means lower frequency). Below plasma frequency, the metal reflects."
+      },
+      {
+        id: "birefringence",
+        type: "definition",
+        term: "Birefringence",
+        content: "Some crystals have different refractive indices along different axes (due to asymmetric electron binding). Light polarized along one axis sees n_e (extraordinary); along another, n_o (ordinary). An unpolarized beam splits into two polarized beams traveling at different speeds/directions. Calcite is strongly birefringent (\\Delta n  \\approx   0.17)."
+      },
+      {
+        id: "waveplate",
+        type: "concept",
+        term: "Waveplates",
+        content: "A birefringent plate of thickness d introduces a phase difference $\\Delta \\varphi  = 2\\pi (n_e - n_o)d/\\lambda $ between polarization components. <strong>Half-wave plate</strong>: \\Delta \\varphi  =  \\pi  , rotates polarization direction. <strong>Quarter-wave plate</strong>: \\Delta \\varphi  =  \\pi  /2, converts linear to circular polarization (or vice versa). Essential for polarization control in AR/VR."
+      },
+      {
+        id: "liquid-crystals",
+        type: "concept",
+        term: "Liquid crystals",
+        content: "Molecules with rod-like shape that align with each other (nematic phase) or in layers (smectic). The alignment direction can be controlled with electric fields. This changes the effective refractive index for polarized light passing through. Basis of LCD displays and spatial light modulators (SLMs)."
+      },
+      {
+        id: "lit-rumi-water",
+        type: "literature",
+        term: "Rumi",
+        content: `<div class="poem">You are not a drop in the ocean.<br>You are the entire ocean in a drop.</div>In a crystal, the vast complexity of electron dynamics distills into a few numbers: n_o, n_e. The drop contains the ocean—the refractive index encodes the material's electronic structure.`
+      },
+      {
+        id: "part3-summary",
+        type: "key-insight",
+        term: "Part III Summary",
+        content: "<strong>n > 1 because</strong> driven electron oscillations re-radiate with phase delay, slowing the wave. <strong>Lorentz model</strong>: electrons as damped harmonic oscillators $\\rightarrow$  complex, frequency-dependent susceptibility. <strong>Complex \\tilde{n} = n + i\\kappa </strong>: real part is refraction, imaginary is absorption. <strong>Dispersion</strong>: n(\\omega ) varies, especially near resonances. <strong>Kramers-Kronig</strong>: dispersion and absorption are linked by causality. <strong>Metals</strong>: free electrons, plasma frequency, reflection below \\omega _p. <strong>Birefringence</strong>: anisotropic n $\\rightarrow$  polarization control."
+      },
+
+      // === PART IV PREVIEW ===
+      {
+        id: "part4-preview",
+        type: "concept",
+        term: "Coming next: Fourier Optics",
+        content: "Your signal processing background now pays off. Next: <strong>angular spectrum</strong> (Fourier in space), <strong>free-space propagation as convolution</strong>, lenses as Fourier transformers, <strong>4f systems</strong> for spatial filtering, and the <strong>optical transfer function</strong>. These ideas underlie holography and computational displays."
+      },
+      {
+        id: "lit-stevens",
+        type: "literature",
+        term: "Wallace Stevens (1879-1955)",
+        content: `<div class="poem">The palm at the end of the mind,<br>Beyond the last thought, rises<br>In the bronze decor,<br>A gold-feathered bird<br>Sings in the palm.</div>From 'Of Mere Being.' Fourier analysis reveals what's 'beyond the last thought' in a signal—the frequencies that were there all along, singing in the transform domain. We'll learn to hear the bird.`
+      },
+
+      // === PART IV: FOURIER OPTICS ===
+      {
+        id: "fourier-optics-insight",
+        type: "key-insight",
+        term: "The core insight of Fourier optics",
+        content: "In signal processing, signals decompose into temporal frequencies via Fourier transform. In optics, <strong>spatial fields decompose into plane waves at different angles</strong>. A plane wave at angle  \\theta   is a spatial sinusoid with period  \\lambda  /sin(\\theta ). The 2D Fourier transform of a field gives its <strong>angular spectrum</strong>—which plane waves compose it."
+      },
+      {
+        id: "spatial-frequency",
+        type: "definition",
+        term: "Spatial frequency",
+        content: "Just as temporal frequency f has units 1/time, spatial frequency has units 1/length. Notation: $f_x$, $f_y$ (cycles/meter) or $k_x = 2\\pi f_x$, $k_y = 2\\pi f_y$ (radians/meter). High spatial frequency = rapid variation = fine detail. Low spatial frequency = slow variation = large-scale structure."
+      },
+      {
+        id: "plane-wave-decomposition",
+        type: "concept",
+        term: "Plane wave decomposition",
+        content: "Any field U(x,y) in a plane can be written as a sum of plane waves: $U(x,y) = \\iint  A(f_x,f_y) \\exp(i2\\pi (f_x\\cdot x + f_y\\cdot y)) df_x df_y$. The <strong>angular spectrum</strong> A(f_x,f_y) is the 2D Fourier transform of U. Each plane wave propagates at angle $\\sin(\\theta_x) = \\lambda f_x$, $\\sin(\\theta_y) = \\lambda f_y$."
+      },
+      {
+        id: "phil-fourier-optics",
+        type: "philosophy",
+        term: "The unity of wave phenomena",
+        content: "The same Fourier mathematics governs acoustics, radio waves, quantum mechanics, and optics. This isn't coincidence—it's because all are wave phenomena governed by linear PDEs. Your signal processing intuition (convolution, filtering, bandwidth) transfers directly. The lens becomes a frequency filter; apertures limit bandwidth."
+      },
+      {
+        id: "angular-spectrum-method",
+        type: "concept",
+        term: "Angular spectrum propagation",
+        content: "To propagate U(x,y,0) to U(x,y,z): (1) Take 2D FT $\\rightarrow$  A(f_x,f_y). (2) Multiply by propagation phase: $H(f_x,f_y) = \\exp(ik_z\\cdot z)$ where $k_z = \\sqrt{k^2 - k_x^2 - k_y^2}$. (3) Inverse FT. <strong>Propagation is multiplication in Fourier domain</strong>—i.e., convolution in spatial domain. You know this pattern."
+      },
+      {
+        id: "transfer-function-H",
+        type: "definition",
+        term: "Free-space transfer function",
+        content: "$H(f_x,f_y;z) = \\exp(i2\\pi z\\sqrt{1/\\lambda^2 - f_x^2 - f_y^2})$. For $f_x^2 + f_y^2 < 1/\\lambda^2$ (propagating waves): pure phase, no attenuation. For $f_x^2 + f_y^2 > 1/\\lambda^2$ (evanescent waves): exponential decay. The circle $f_x^2 + f_y^2 = 1/\\lambda^2$ is the <strong>cutoff</strong>—spatial frequencies beyond $1/\\lambda$ can't propagate."
+      },
+      {
+        id: "diffraction-limit",
+        type: "key-insight",
+        term: "The diffraction limit",
+        content: "Maximum spatial frequency that propagates: $f_{max} = 1/\\lambda$. This means minimum resolvable feature size $\\approx \\lambda$. <strong>You cannot image features smaller than the wavelength</strong> (in far field). This is the diffraction limit. It's why optical microscopy can't see atoms ($\\lambda \\sim 500nm$ >> atomic scales). Tricks exist (near-field, structured illumination) but the fundamental limit stands."
+      },
+      {
+        id: "lit-pessoa",
+        type: "literature",
+        term: "Fernando Pessoa (1888-1935)",
+        content: `<div class="poem">I don't know what I want, nor want what I know.<br>I live randomly and think at random.<br>Two gods who share my heart<br>Have a pact of eternal contradiction.</div>From 'Monotony.' Fourier duality: every field exists simultaneously in space and frequency domains. It 'is' both. The two descriptions contradict yet are equivalent—two gods sharing one heart.`
+      },
+      {
+        id: "fresnel-approx",
+        type: "concept",
+        term: "Fresnel approximation",
+        content: "When propagating distance z >> lateral extent of the field, paraxially: $k_z  \\approx   k - (k_x^2 + k_y^2)/(2k)$. The transfer function becomes $H  \\approx   \\exp(ikz)\\cdot \\\\exp(-i\\pi  \\lambda  z(f_x^2 + f_y^2))$. The first factor is constant phase; the second is a <strong>quadratic phase</strong> (chirp in 2D). Fresnel propagation = multiply by chirp in Fourier domain."
+      },
+      {
+        id: "fresnel-convolution",
+        type: "foundations",
+        term: "Fresnel propagation as convolution",
+        content: "Equivalently, $U(x,y,z) = U(x,y,0) * h(x,y,z)$ where the impulse response is $h(x,y,z) = (\\exp(ikz)/(i\\lambda z))\\cdot \\exp(i\\pi (x^2 + y^2)/(\\lambda z))$. This is a paraboloidal wavelet. Propagation = convolution with this kernel. In Fourier domain: multiplication by H. Same story as in signal processing."
+      },
+      {
+        id: "thin-lens-fourier",
+        type: "key-insight",
+        term: "A lens is a Fourier transformer",
+        content: "A thin lens multiplies the field by $\\\\exp(-i\\pi (x^2 + y^2)/(\\lambda f))$—a quadratic phase. This is exactly what's needed to convert Fresnel propagation into a Fourier transform! Place object at front focal plane, observe at back focal plane: the field there is the 2D FT of the object (times a phase). <strong>The lens computes a Fourier transform optically.</strong>"
+      },
+      {
+        id: "lens-phase-why",
+        type: "concept",
+        term: "Why the lens phase works",
+        content: "The lens is thicker at center than edge. Light through center is delayed more. A converging lens has delay \\propto  -(x^2 + y^2). This exactly compensates the quadratic phase from Fresnel propagation. At the focal plane, all rays from a given input angle arrive in phase—they interfere constructively at one point. That's why angle becomes position: Fourier transform."
+      },
+      {
+        id: "4f-system",
+        type: "concept",
+        term: "The 4f system",
+        content: "Two lenses of focal length f, separated by 2f. Input at distance f before first lens; output at distance f after second. Between the lenses (at distance f from each): the <strong>Fourier plane</strong>. The input is FT'd to the Fourier plane, then inverse FT'd back to the output plane. Result: inverted image, but with access to the frequency domain in between.",
+        image: `<svg viewBox="0 0 320 140" style="max-width:300px">
+          <line x1="10" y1="70" x2="310" y2="70" stroke="#444" stroke-width="1"/>
+          <rect x="30" y="40" width="20" height="60" fill="#6b9fff" opacity="0.3" stroke="#6b9fff"/>
+          <text x="40" y="115" text-anchor="middle" fill="#888" font-size="8">input</text>
+          <ellipse cx="90" cy="70" rx="5" ry="30" fill="none" stroke="#84cc16" stroke-width="2"/>
+          <text x="90" y="115" text-anchor="middle" fill="#84cc16" font-size="8">L_1</text>
+          <line x1="160" y1="35" x2="160" y2="105" stroke="#ef4444" stroke-width="1" stroke-dasharray="3"/>
+          <text x="160" y="125" text-anchor="middle" fill="#ef4444" font-size="8">Fourier</text>
+          <text x="160" y="135" text-anchor="middle" fill="#ef4444" font-size="8">plane</text>
+          <ellipse cx="230" cy="70" rx="5" ry="30" fill="none" stroke="#84cc16" stroke-width="2"/>
+          <text x="230" y="115" text-anchor="middle" fill="#84cc16" font-size="8">L_2</text>
+          <rect x="270" y="40" width="20" height="60" fill="#a78bfa" opacity="0.3" stroke="#a78bfa"/>
+          <text x="280" y="115" text-anchor="middle" fill="#888" font-size="8">output</text>
+          <line x1="40" y1="125" x2="90" y2="125" stroke="#888" stroke-width="1"/>
+          <text x="65" y="140" text-anchor="middle" fill="#888" font-size="8">f</text>
+          <line x1="90" y1="125" x2="160" y2="125" stroke="#888" stroke-width="1"/>
+          <text x="125" y="140" text-anchor="middle" fill="#888" font-size="8">f</text>
+          <line x1="160" y1="125" x2="230" y2="125" stroke="#888" stroke-width="1"/>
+          <text x="195" y="140" text-anchor="middle" fill="#888" font-size="8">f</text>
+          <line x1="230" y1="125" x2="280" y2="125" stroke="#888" stroke-width="1"/>
+          <text x="255" y="140" text-anchor="middle" fill="#888" font-size="8">f</text>
+        </svg>`
+      },
+      {
+        id: "spatial-filtering",
+        type: "concept",
+        term: "Spatial filtering",
+        content: "In a 4f system, place a mask at the Fourier plane to modify the angular spectrum. <strong>Low-pass filter</strong>: small aperture blocks high frequencies $\\rightarrow$  blurs image. <strong>High-pass filter</strong>: block center, pass edges $\\rightarrow$  enhances edges. <strong>Band-pass</strong>: select specific frequencies. This is optical signal processing—filtering done at the speed of light."
+      },
+      {
+        id: "q-spatial-filter",
+        type: "question",
+        content: "You want to remove a periodic grid pattern (fine stripes) from an image. What would you put at the Fourier plane of a 4f system?",
+        answer: "A <strong>notch filter</strong>: block the specific spatial frequency of the stripes. The stripes appear as bright spots away from center in the Fourier plane. A mask with holes at those spots (blocking them) removes the stripes from the output image while preserving other content."
+      },
+      {
+        id: "coherent-imaging",
+        type: "concept",
+        term: "Coherent vs incoherent imaging",
+        content: "<strong>Coherent</strong>: illumination is monochromatic and spatially coherent (laser). Complex amplitudes add: U_out = h * U_in. Linear in amplitude. Prone to speckle. <strong>Incoherent</strong>: illumination is broadband or spatially extended. Intensities add: I_out = |h|^2 * I_in. Linear in intensity. No speckle. Most 'normal' imaging (photography) is incoherent."
+      },
+      {
+        id: "psf-def",
+        type: "definition",
+        term: "Point spread function (PSF)",
+        content: "The image of a point source. For a diffraction-limited circular aperture: the Airy pattern. For an aberrated system: a distorted blob. The PSF characterizes the system's blur. In coherent imaging, the output is the convolution of the input with the PSF (in amplitude). In incoherent imaging, it's convolution in intensity."
+      },
+      {
+        id: "otf-mtf",
+        type: "definition",
+        term: "OTF and MTF",
+        content: "The <strong>Optical Transfer Function (OTF)</strong> is the Fourier transform of the PSF. It describes how the system transfers each spatial frequency. OTF = MTF \\times  PTF. <strong>Modulation Transfer Function (MTF)</strong> = |OTF|: how much contrast is preserved at each frequency. <strong>Phase Transfer Function (PTF)</strong> = phase of OTF: phase shifts at each frequency."
+      },
+      {
+        id: "mtf-interpretation",
+        type: "key-insight",
+        term: "Reading an MTF curve",
+        content: "MTF(f) ranges from 1 (perfect transfer) to 0 (complete loss). At f=0: MTF=1 (DC preserved). As f increases, MTF drops. The frequency where MTF hits some threshold (e.g., 0.5 or 0.1) indicates resolution. A diffraction-limited system has MTF falling smoothly to zero at the cutoff. Aberrations degrade MTF below this ideal."
+      },
+      {
+        id: "diagram-mtf",
+        type: "diagram",
+        term: "MTF curves",
+        content: "A diffraction-limited MTF falls linearly (for incoherent, circular pupil). Aberrations degrade contrast at all frequencies. The cutoff is set by the aperture.",
+        image: `<svg viewBox="0 0 280 180" style="max-width:260px">
+          <line x1="40" y1="150" x2="260" y2="150" stroke="#666" stroke-width="1"/>
+          <line x1="40" y1="150" x2="40" y2="30" stroke="#666" stroke-width="1"/>
+          <text x="150" y="175" text-anchor="middle" fill="#888" font-size="10">spatial frequency</text>
+          <text x="25" y="90" fill="#888" font-size="10" transform="rotate(-90 25 90)">MTF</text>
+          <text x="45" y="45" fill="#888" font-size="9">1</text>
+          <text x="240" y="165" fill="#888" font-size="9">f_cutoff</text>
+          <line x1="40" y1="50" x2="240" y2="50" stroke="#444" stroke-width="1" stroke-dasharray="4"/>
+          <path d="M 40 50 L 240 150" stroke="#84cc16" stroke-width="2"/>
+          <text x="160" y="85" fill="#84cc16" font-size="9">diffraction limit</text>
+          <path d="M 40 50 Q 80 60 120 90 Q 160 130 200 145 L 240 150" stroke="#ef4444" stroke-width="2" fill="none"/>
+          <text x="100" y="115" fill="#ef4444" font-size="9">with aberrations</text>
+        </svg>`
+      },
+      {
+        id: "phil-abbe",
+        type: "philosophy",
+        term: "Ernst Abbe (1840-1905)",
+        content: "Abbe formulated the resolution limit in terms of diffraction: to resolve a periodic structure, the microscope must capture at least the first diffraction order. This requires NA >  \\lambda  /d (grating period d). He founded the modern theory of microscope resolution and co-founded Zeiss. Theory drives engineering."
+      },
+      {
+        id: "lit-machado",
+        type: "literature",
+        term: "Antonio Machado (1875-1939)",
+        content: `<div class="poem">Caminante, no hay camino,<br>se hace camino al andar.<br><br>(Traveler, there is no path,<br>the path is made by walking.)</div>From 'Proverbios y Cantares.' Light makes its path by propagating—convolution with the impulse response creates the trajectory. The final image is not given in advance; it emerges from the process.`
+      },
+      {
+        id: "coherent-otf",
+        type: "concept",
+        term: "Coherent transfer function",
+        content: "For coherent imaging: the amplitude transfer function H(f_x,f_y) = P(\\lambda f\\cdot f_x,  \\lambda  f\\cdot f_y) where P is the pupil function (1 inside aperture, 0 outside). Coherent cutoff at f = D/(\\lambda f), where D is aperture diameter, f is focal length. The OTF is the FT of |PSF|^2 but for coherent systems, think in terms of amplitude transfer."
+      },
+      {
+        id: "incoherent-otf",
+        type: "concept",
+        term: "Incoherent transfer function",
+        content: "For incoherent imaging: OTF = autocorrelation of the pupil function (normalized). For a circular pupil, this gives the triangle-like MTF that falls to zero at f = 2D/(\\lambda f)—twice the coherent cutoff! Incoherent imaging has higher cutoff but the MTF is lower near cutoff. Trade-offs everywhere."
+      },
+      {
+        id: "q-coherent-vs-incoherent",
+        type: "question",
+        content: "A microscope has coherent cutoff at 1000 lines/mm. What is its incoherent cutoff? Which gives higher resolution?",
+        answer: "Incoherent cutoff = 2000 lines/mm (twice coherent). But incoherent MTF at 1500 lines/mm might be very low. <strong>Coherent</strong> gives sharper edges (higher MTF below cutoff). <strong>Incoherent</strong> extends cutoff but with diminished contrast. 'Resolution' depends on your criterion."
+      },
+      {
+        id: "speckle",
+        type: "definition",
+        term: "Speckle",
+        content: "The grainy pattern seen in coherent imaging (laser illumination). Arises from interference of wavelets from a rough surface—random phases create random bright/dark spots. Speckle is signal-dependent noise that degrades image quality. Incoherent illumination (or averaging over angles/wavelengths) reduces speckle."
+      },
+      {
+        id: "holography-preview",
+        type: "concept",
+        term: "Holography: recording the Fourier transform",
+        content: "A hologram records both amplitude and phase of a wavefront. How? Interfere the object wave with a reference wave; the intensity pattern encodes phase as spatial fringes. Reconstruction: illuminate the hologram with the reference; diffraction recreates the object wave. Fourier optics explains it all: the hologram is a complex spatial filter."
+      },
+      {
+        id: "slm-intro",
+        type: "definition",
+        term: "Spatial Light Modulator (SLM)",
+        content: "A device that controls the amplitude and/or phase of light at each pixel. Liquid crystal SLMs modulate polarization, converted to amplitude/phase. Used for: adaptive optics, holographic displays, beam shaping, optical computing. An SLM can implement arbitrary spatial filters—programmable Fourier optics."
+      },
+      {
+        id: "cgh-intro",
+        type: "concept",
+        term: "Computer-generated holograms",
+        content: "Instead of recording interference, compute the hologram pattern needed to produce a desired wavefront. The SLM displays this pattern; illuminating it reconstructs the target image/wavefront. This is the basis of <strong>holographic displays</strong> for AR/VR—compute the hologram in real time, display on SLM."
+      },
+      {
+        id: "lit-calvino",
+        type: "literature",
+        term: "Italo Calvino (1923-1985)",
+        content: `<div class="poem">The inferno of the living is not something that will be;<br>if there is one, it is what is already here,<br>the inferno where we live every day,<br>that we form by being together.</div>From 'Invisible Cities.' Images emerge from the 'being together' of waves—their superposition. Each wave alone means little; together they form cities, faces, worlds.`
+      },
+      {
+        id: "part4-summary",
+        type: "key-insight",
+        term: "Part IV Summary",
+        content: "<strong>Angular spectrum</strong>: fields decompose into plane waves at different angles = 2D FT. <strong>Propagation</strong>: multiplication by transfer function H = convolution with impulse response h. <strong>Diffraction limit</strong>: max spatial frequency ~ 1/\\lambda . <strong>Lens = Fourier transformer</strong>: quadratic phase converts space to frequency. <strong>4f system</strong>: access Fourier plane for spatial filtering. <strong>OTF/MTF</strong>: how the system transfers spatial frequencies. <strong>Coherent vs incoherent</strong>: different transfer functions, different trade-offs. <strong>SLMs and CGH</strong>: programmable optics, holographic displays."
+      },
+
+      // === PART V PREVIEW ===
+      {
+        id: "part5-preview",
+        type: "concept",
+        term: "Coming next: Quantum Foundations",
+        content: "To understand coherence, lasers, and display light sources, we need a bit of quantum mechanics. Next: photons, energy quantization, stimulated vs spontaneous emission, and coherence theory. Just enough QM to make sense of real devices."
+      },
+      {
+        id: "lit-szymborska",
+        type: "literature",
+        term: "Wisława Szymborska (1923-2012)",
+        content: `<div class="poem">We know ourselves only insofar as we have been tested.</div>From 'Under One Small Star.' Light tests matter (spectroscopy reveals atoms). Matter tests light (photons counted one by one). The quantum world reveals itself through interaction—we know photons insofar as we have detected them.`
+      },
+
+      // === PART V: QUANTUM FOUNDATIONS ===
+      {
+        id: "quantum-why",
+        type: "key-insight",
+        term: "Why quantum mechanics for optics?",
+        content: "Classical wave optics explains diffraction, interference, imaging. But: What is light <em>made of</em>? Why do atoms emit specific colors? How do lasers work? Why does coherence matter? These require quantum mechanics. We need just enough QM to understand photons, emission/absorption, and coherence—the physics behind display light sources."
+      },
+      {
+        id: "photon-def",
+        type: "quantum",
+        term: "The photon",
+        content: "Light comes in discrete packets: <strong>photons</strong>. A photon of frequency \\nu  has energy $E = h\\nu  = ℏ\\omega $ where h = 6.63\\times 10^{-}^3^4 J\\cdot s (Planck's constant), $ℏ = \\frac{h}{2\\pi}$ . A photon also carries momentum $p = \\frac{h}{\\lambda} = ℏk$. Photons are not 'particles' in the classical sense—they have no position until detected."
+      },
+      {
+        id: "planck-numbers",
+        type: "foundations",
+        term: "Photon energies",
+        content: "Visible light:  \\lambda    \\approx   500nm $\\rightarrow$  $E = \\frac{hc}{\\lambda}$   \\approx   2.5 eV. Red (700nm): ~1.8 eV. Blue (400nm): ~3.1 eV. One watt of green light (\\lambda =532nm) = about 2.7\\times 10^1^8 photons/second. At low light levels, photon statistics matter. At high intensities, the classical wave description is adequate."
+      },
+      {
+        id: "phil-planck",
+        type: "philosophy",
+        term: "Max Planck (1858-1947)",
+        content: "Planck introduced energy quantization (E = h\\nu ) in 1900 to explain blackbody radiation. He called it 'an act of desperation.' He didn't believe light was truly quantized—just that emission/absorption occurred in quanta. Einstein (1905) took the radical step: light itself is quantized. Revolutions often begin as reluctant patches."
+      },
+      {
+        id: "wave-particle",
+        type: "quantum",
+        term: "Wave-particle duality",
+        content: "Light exhibits wave behavior (interference, diffraction) and particle behavior (photoelectric effect, single-photon detection). It's not 'sometimes a wave, sometimes a particle'—it's always both/neither. The wavefunction describes probability amplitude; |\\psi |^2 gives detection probability. Interference is in amplitudes; detection is in probabilities."
+      },
+      {
+        id: "atomic-levels",
+        type: "concept",
+        term: "Atomic energy levels",
+        content: "Electrons in atoms occupy discrete energy levels. Transitions between levels emit/absorb photons of specific energies: $\\Delta E = h\\nu $. This explains atomic spectra—each element has unique spectral lines. The energy levels arise from quantum mechanics (Schrödinger equation + boundary conditions)."
+      },
+      {
+        id: "absorption-emission",
+        type: "definition",
+        term: "Absorption and spontaneous emission",
+        content: "<strong>Absorption</strong>: photon with E = \\Delta E excites electron to higher level. <strong>Spontaneous emission</strong>: excited electron randomly drops to lower level, emitting photon. Spontaneous emission is random in time, direction, and phase. This is how incandescent bulbs and LEDs work—thermally or electrically excited atoms emit spontaneously."
+      },
+      {
+        id: "stimulated-emission",
+        type: "key-insight",
+        term: "Stimulated emission",
+        content: "<strong>Einstein (1917)</strong>: a photon passing an excited atom can <em>stimulate</em> it to emit an identical photon—same frequency, direction, phase, polarization. The two photons are coherent. This is the mechanism behind <strong>lasers</strong>: Light Amplification by Stimulated Emission of Radiation. Stimulated emission produces coherent light."
+      },
+      {
+        id: "diagram-emission",
+        type: "diagram",
+        term: "Three processes",
+        content: "Einstein's A and B coefficients describe the rates. In thermal equilibrium, absorption balances spontaneous + stimulated emission.",
+        image: `<svg viewBox="0 0 300 200" style="max-width:280px">
+          <line x1="20" y1="160" x2="90" y2="160" stroke="#6b9fff" stroke-width="3"/>
+          <line x1="20" y1="60" x2="90" y2="60" stroke="#6b9fff" stroke-width="3"/>
+          <text x="55" y="180" text-anchor="middle" fill="#888" font-size="9">Absorption</text>
+          <line x1="55" y1="155" x2="55" y2="65" stroke="#fbbf24" stroke-width="2"/>
+          <polygon points="55,65 50,75 60,75" fill="#fbbf24"/>
+          <text x="70" y="110" fill="#fbbf24" font-size="8">photon in</text>
+          <line x1="110" y1="160" x2="180" y2="160" stroke="#6b9fff" stroke-width="3"/>
+          <line x1="110" y1="60" x2="180" y2="60" stroke="#6b9fff" stroke-width="3"/>
+          <text x="145" y="180" text-anchor="middle" fill="#888" font-size="9">Spontaneous</text>
+          <line x1="145" y1="65" x2="145" y2="155" stroke="#84cc16" stroke-width="2"/>
+          <polygon points="145,155 140,145 150,145" fill="#84cc16"/>
+          <text x="165" y="110" fill="#84cc16" font-size="8">random</text>
+          <line x1="200" y1="160" x2="280" y2="160" stroke="#6b9fff" stroke-width="3"/>
+          <line x1="200" y1="60" x2="280" y2="60" stroke="#6b9fff" stroke-width="3"/>
+          <text x="240" y="180" text-anchor="middle" fill="#888" font-size="9">Stimulated</text>
+          <line x1="225" y1="65" x2="225" y2="155" stroke="#ef4444" stroke-width="2"/>
+          <polygon points="225,155 220,145 230,145" fill="#ef4444"/>
+          <line x1="255" y1="65" x2="255" y2="155" stroke="#ef4444" stroke-width="2"/>
+          <polygon points="255,155 250,145 260,145" fill="#ef4444"/>
+          <text x="270" y="100" fill="#ef4444" font-size="8">2 identical</text>
+          <text x="270" y="112" fill="#ef4444" font-size="8">photons</text>
+        </svg>`
+      },
+      {
+        id: "population-inversion",
+        type: "definition",
+        term: "Population inversion",
+        content: "Normally, more atoms are in lower energy states (thermal equilibrium). For lasing, we need more atoms in the excited state than the ground state: <strong>population inversion</strong>. Achieved by 'pumping' (optical or electrical). With inversion, stimulated emission dominates over absorption $\\rightarrow$  net amplification."
+      },
+      {
+        id: "laser-components",
+        type: "concept",
+        term: "Laser components",
+        content: "A laser needs: (1) <strong>Gain medium</strong> with energy levels supporting inversion (gas, crystal, semiconductor). (2) <strong>Pump</strong> to create inversion (light, current, chemical). (3) <strong>Optical resonator</strong> (cavity with mirrors) to provide feedback—photons make multiple passes, triggering more stimulated emission. The output is coherent, monochromatic, directional."
+      },
+      {
+        id: "lit-celan",
+        type: "literature",
+        term: "Paul Celan (1920-1970)",
+        content: `<div class="poem">Speak, you also,<br>speak as the last,<br>have your say.</div>From 'Speak, You Also.' Celan's post-war poetry confronts silence and speech. A laser is matter speaking coherently—atoms 'having their say' in unison, stimulated to emit together what they would otherwise emit randomly.`
+      },
+      {
+        id: "coherence-formal",
+        type: "definition",
+        term: "Coherence (formal)",
+        content: "A measure of the correlation between the electric field at different times or places. <strong>Temporal coherence</strong>: correlation between E(t) and E(t+\\tau ). High for monochromatic sources. <strong>Spatial coherence</strong>: correlation between E(r_1) and E(r_2). High for point sources. Lasers have high temporal AND spatial coherence. Sunlight has neither."
+      },
+      {
+        id: "coherence-time",
+        type: "definition",
+        term: "Coherence time and length",
+        content: "<strong>Coherence time</strong> \\tau _c: the time over which phase remains predictable. Related to spectral bandwidth: \\tau _c ~ 1/\\Delta \\nu . <strong>Coherence length</strong> L_c = c\\cdot \\tau _c: the path difference over which interference is observable. White light: L_c ~ 1μm. Laser: L_c can be kilometers. Holography requires L_c > object depth."
+      },
+      {
+        id: "q-coherence",
+        type: "question",
+        content: "A laser has linewidth \\Delta \\nu  = 1 MHz. What is its coherence length?",
+        answer: "$\\tau _c ~ 1/\\Delta \\nu  = 1μs$. $L_c = c\\cdot \\tau _c = 3\\times 10^8 \\times  10^{-}^6 = 300m$. This laser can make holograms of objects hundreds of meters deep (in principle)."
+      },
+      {
+        id: "phil-bohr",
+        type: "philosophy",
+        term: "Niels Bohr (1885-1962)",
+        content: "Bohr insisted that quantum phenomena depend on the experimental arrangement—we can't speak of properties independent of measurement. Wave or particle? Depends on what you measure. Coherent or incoherent? Depends on what you interfere. There's no 'view from nowhere' in quantum mechanics."
+      },
+      {
+        id: "led-physics",
+        type: "concept",
+        term: "LED physics",
+        content: "A <strong>Light Emitting Diode</strong>: a p-n junction in a semiconductor. Forward bias injects electrons and holes; they recombine and emit photons with energy  \\approx   bandgap. Emission is spontaneous, so LEDs are <em>spatially</em> incoherent (extended source) but relatively narrow-band. Efficiency: 50%+ for modern LEDs."
+      },
+      {
+        id: "oled-physics",
+        type: "concept",
+        term: "OLED physics",
+        content: "<strong>Organic LED</strong>: organic molecules (not semiconductors) emit light when electrons and holes recombine. Each pixel can be individually controlled—no backlight needed. OLEDs have wide viewing angles, high contrast, and can be made on flexible substrates. Used in phone screens and AR microdisplays."
+      },
+      {
+        id: "microled",
+        type: "definition",
+        term: "MicroLED",
+        content: "Arrays of tiny (< 50μm) inorganic LED pixels. Brighter than OLED, longer lifetime, no burn-in. But manufacturing is hard: placing millions of tiny LEDs precisely. The 'holy grail' for AR displays due to high brightness (needed to compete with sunlight) and small form factor. Still emerging technology."
+      },
+      {
+        id: "laser-diode",
+        type: "concept",
+        term: "Laser diode",
+        content: "A semiconductor laser: p-n junction with optical cavity (cleaved facets as mirrors). Above threshold current, stimulated emission dominates $\\rightarrow$  coherent output. Compact, efficient, cheap. Used in laser pointers, fiber optics, optical drives. For AR: laser diodes enable MEMS-scanned displays (scanning a laser beam to draw images)."
+      },
+      {
+        id: "vcsel",
+        type: "definition",
+        term: "VCSEL",
+        content: "<strong>Vertical-Cavity Surface-Emitting Laser</strong>: laser diode emitting perpendicular to the chip surface (not edge-emitting). Can be made in 2D arrays. Lower power than edge-emitters but easier to manufacture and couple. Used in facial recognition (iPhone), 3D sensing, and potentially future AR displays."
+      },
+      {
+        id: "lit-transtromer",
+        type: "literature",
+        term: "Tomas Tranströmer (1931-2015)",
+        content: `<div class="poem">The light grows in me.<br>The furniture is standing in the moonlight,<br>willing, ready to live.</div>The Nobel laureate captures light as something that grows within, animating matter. Stimulated emission is exactly this: light making atoms 'willing' to emit more light.`
+      },
+      {
+        id: "display-sources-summary",
+        type: "key-insight",
+        term: "Light sources for displays",
+        content: "<strong>LED/OLED</strong>: spontaneous emission, spatially incoherent, moderate bandwidth. Good for direct-view displays. <strong>Laser</strong>: stimulated emission, coherent, narrow bandwidth. Needed for holography, useful for scanning displays. <strong>MicroLED</strong>: inorganic LED arrays, very bright, for AR. Choice depends on: brightness needs, coherence requirements, form factor, cost."
+      },
+      {
+        id: "speckle-coherence",
+        type: "concept",
+        term: "Speckle and coherence",
+        content: "Laser illumination + rough surface = speckle (random interference). Speckle degrades image quality. Mitigation: reduce coherence (multiple wavelengths, moving diffuser, angle diversity). AR displays using lasers must manage speckle. LEDs have less speckle due to lower coherence but can't do holography."
+      },
+      {
+        id: "part5-summary",
+        type: "key-insight",
+        term: "Part V Summary",
+        content: "<strong>Photons</strong>: light quanta with E = h\\nu . <strong>Atomic levels</strong>: discrete energies, transitions emit/absorb photons. <strong>Spontaneous emission</strong>: random, incoherent (LEDs). <strong>Stimulated emission</strong>: coherent, requires population inversion (lasers). <strong>Coherence</strong>: phase correlation in time (\\tau _c) and space. <strong>Display sources</strong>: LEDs (incoherent, efficient), OLEDs (thin, high contrast), microLEDs (bright, hard to make), laser diodes (coherent, for scanning/holography)."
+      },
+
+      // === PART VI: HOLOGRAPHY ===
+      {
+        id: "holography-intro",
+        type: "key-insight",
+        term: "What is a hologram?",
+        content: "A hologram records the <strong>complete wavefront</strong>—both amplitude AND phase. A photograph records only intensity (|U|^2), losing phase. Holography uses interference with a reference beam to encode phase as intensity variations. When illuminated, the hologram reconstructs the original wavefront, including depth information. You see a true 3D image."
+      },
+      {
+        id: "recording-setup",
+        type: "concept",
+        term: "Recording a hologram",
+        content: "Split a coherent laser beam into two: <strong>object beam</strong> (illuminates the object, scatters to the film) and <strong>reference beam</strong> (goes directly to film). They interfere at the film plane. The intensity pattern encodes the phase difference between object and reference. Develop the film—you have a hologram."
+      },
+      {
+        id: "interference-pattern",
+        type: "foundations",
+        term: "The interference pattern",
+        content: "Let object wave be $O$ and reference wave be $R$. Intensity at film: $I = |O + R|^2 = |O|^2 + |R|^2 + O*R + OR*$. The cross terms $O*R$ and $OR*$ encode the phase of O relative to R. The film records this pattern as variations in transmission (amplitude hologram) or thickness (phase hologram)."
+      },
+      {
+        id: "reconstruction",
+        type: "concept",
+        term: "Reconstructing the wavefront",
+        content: "Illuminate the hologram with the reference beam R. Transmitted light: $T\\cdot R \\propto  (|O|^2 + |R|^2)R + O*R\\cdot R + OR*\\cdot R$. The term $OR*\\cdot R = O|R|^2$ is proportional to the original object wave O! If R is a plane wave, |R|^2 is constant, so you get O back (times a constant). The other terms give a conjugate image and DC background."
+      },
+      {
+        id: "diagram-hologram",
+        type: "diagram",
+        term: "Hologram recording and reconstruction",
+        content: "Recording: object and reference interfere. Reconstruction: reference alone recreates object wave.",
+        image: `<svg viewBox="0 0 300 200" style="max-width:280px">
+          <text x="150" y="15" text-anchor="middle" fill="#888" font-size="10">RECORDING</text>
+          <rect x="200" y="30" width="5" height="70" fill="#84cc16"/>
+          <text x="220" y="65" fill="#84cc16" font-size="8">film</text>
+          <circle cx="60" cy="65" r="20" fill="none" stroke="#6b9fff" stroke-width="2"/>
+          <text x="60" y="70" text-anchor="middle" fill="#6b9fff" font-size="9">obj</text>
+          <line x1="80" y1="65" x2="200" y2="50" stroke="#6b9fff" stroke-width="1" stroke-dasharray="2"/>
+          <line x1="80" y1="65" x2="200" y2="80" stroke="#6b9fff" stroke-width="1" stroke-dasharray="2"/>
+          <line x1="20" y1="40" x2="200" y2="40" stroke="#a78bfa" stroke-width="1"/>
+          <text x="110" y="35" fill="#a78bfa" font-size="8">reference R</text>
+          <text x="150" y="120" text-anchor="middle" fill="#888" font-size="10">RECONSTRUCTION</text>
+          <rect x="80" y="130" width="5" height="60" fill="#84cc16"/>
+          <text x="65" y="160" fill="#84cc16" font-size="8">hologram</text>
+          <line x1="20" y1="145" x2="80" y2="145" stroke="#a78bfa" stroke-width="1"/>
+          <text x="50" y="140" fill="#a78bfa" font-size="8">R</text>
+          <line x1="85" y1="145" x2="150" y2="130" stroke="#6b9fff" stroke-width="1.5"/>
+          <line x1="85" y1="155" x2="150" y2="170" stroke="#6b9fff" stroke-width="1.5"/>
+          <circle cx="180" cy="150" r="15" fill="none" stroke="#6b9fff" stroke-width="2" stroke-dasharray="3"/>
+          <text x="180" y="155" text-anchor="middle" fill="#6b9fff" font-size="8">virtual</text>
+          <text x="180" y="165" text-anchor="middle" fill="#6b9fff" font-size="8">image</text>
+        </svg>`
+      },
+      {
+        id: "lit-borges-mirrors",
+        type: "literature",
+        term: "Jorge Luis Borges (1899-1986)",
+        content: `<div class="poem">A man sets out to draw the world. As the years go by,<br>he peoples a space with images of provinces, kingdoms, mountains...<br>and just before he dies, he discovers that patient labyrinth<br>of lines traces the lineaments of his own face.</div>From 'Afterword to El Hacedor.' Borges on creation as self-portrait. A hologram similarly traces: the interference pattern seems random, but it contains the complete image—waiting for the right light to reveal what was there all along.`
+      },
+      {
+        id: "virtual-real-image",
+        type: "definition",
+        term: "Virtual and real images",
+        content: "The term $O|R|^2$ gives a <strong>virtual image</strong>—the wavefront appears to diverge from behind the hologram (like looking through a window). The conjugate term $O*|R|^2$ gives a <strong>real image</strong>—the wavefront converges to form an image in front of the hologram (can be projected on a screen). Careful geometry separates them."
+      },
+      {
+        id: "off-axis-holography",
+        type: "concept",
+        term: "Off-axis holography",
+        content: "If reference beam hits the film at an angle, the reconstructed images separate in space. The DC term (|O|^2 + |R|^2)R goes straight through; the virtual and real images diffract to different angles. This is <strong>Leith-Upatnieks holography</strong> (1962)—practical holography for 3D imaging."
+      },
+      {
+        id: "thin-vs-thick",
+        type: "key-insight",
+        term: "Thin vs thick (volume) holograms",
+        content: "<strong>Thin hologram</strong>: grating structure is effectively 2D. Multiple diffraction orders, low efficiency, chromatic dispersion. <strong>Thick (volume) hologram</strong>: grating structure extends through the material. <strong>Bragg selectivity</strong> allows only one diffraction order, high efficiency (>90%), wavelength/angle selectivity. Volume holograms are used in AR waveguide couplers."
+      },
+      {
+        id: "bragg-condition",
+        type: "definition",
+        term: "Bragg condition",
+        content: "For a volume grating with period \\Lambda  and illumination at angle  \\theta   and wavelength  \\lambda  : $2\\Lambda  \\sin(\\theta ) = m\\lambda $. Only when this condition is satisfied does strong diffraction occur. Off-Bragg: waves from different depths interfere destructively, suppressing diffraction. This selectivity is why volume holograms are efficient and angle/wavelength-specific."
+      },
+      {
+        id: "bragg-selectivity",
+        type: "concept",
+        term: "Bragg selectivity",
+        content: "A thick hologram diffracts only a narrow range of angles (angular selectivity ~  \\lambda  /T where T is thickness) and wavelengths. This is a feature, not a bug: it means a single hologram can encode multiple images at different angles (<strong>multiplexing</strong>), and it suppresses chromatic aberration in AR combiners."
+      },
+      {
+        id: "q-hologram",
+        type: "question",
+        content: "A volume hologram is 10μm thick, designed for  \\lambda  =532nm. Roughly what is its angular selectivity?",
+        answer: "Angular selectivity ~  \\lambda  /T = 532nm / 10μm = 0.053 rad  \\approx   3^{\\circ}. Illumination must be within ~3^{\\circ} of the Bragg angle to get strong diffraction."
+      },
+      {
+        id: "phil-gabor",
+        type: "philosophy",
+        term: "Dennis Gabor (1900-1979)",
+        content: "Gabor invented holography in 1947—before lasers—trying to improve electron microscopy. He couldn't demonstrate it well with incoherent light. Lasers (1960) made holography practical. Gabor won the 1971 Nobel Prize. Good ideas sometimes wait for enabling technology."
+      },
+      {
+        id: "holographic-materials",
+        type: "concept",
+        term: "Holographic recording materials",
+        content: "<strong>Silver halide</strong>: classic photographic, amplitude holograms. <strong>Dichromated gelatin (DCG)</strong>: phase holograms, very high efficiency, but sensitive to humidity. <strong>Photopolymers</strong>: self-developing, used in AR (e.g., Sony's photopolymer gratings). <strong>Photorefractive crystals</strong>: real-time, erasable holograms. Material choice depends on efficiency, stability, and manufacturing needs."
+      },
+      {
+        id: "cgh-detail",
+        type: "concept",
+        term: "Computer-generated holograms (CGH)",
+        content: "Instead of optical recording, compute the interference pattern needed to produce a desired wavefront. The hologram is a complex function H(x,y). Display on SLM or fabricate as diffractive optic. Challenges: high space-bandwidth product (many pixels needed for fine fringes over large area), computation speed for real-time displays."
+      },
+      {
+        id: "cgh-algorithms",
+        type: "definition",
+        term: "CGH algorithms",
+        content: "<strong>Point-based</strong>: sum spherical wavelets from each object point. Simple but slow (O(N^2) for N points and pixels). <strong>Layer-based</strong>: treat object as stack of planes, propagate each via FFT. <strong>Iterative</strong>: Gerchberg-Saxton algorithm optimizes phase-only hologram. Active research area for real-time holographic displays."
+      },
+      {
+        id: "holographic-displays",
+        type: "key-insight",
+        term: "Holographic displays for AR/VR",
+        content: "True holographic displays would solve vergence-accommodation conflict—the wavefront has real depth, so your eye accommodates naturally. Challenges: (1) Huge pixel count needed (billions for wide FOV, high resolution). (2) Small pixel pitch needed (sub-μm for wide diffraction angles). (3) Real-time CGH computation. Current 'holographic' AR (like HoloLens) uses holographic <em>optics</em>, not holographic <em>displays</em>."
+      },
+      {
+        id: "lit-dante",
+        type: "literature",
+        term: "Dante Alighieri (1265-1321)",
+        content: `<div class="poem">In the middle of the journey of our life<br>I found myself within a dark wood<br>where the straight way was lost.</div>Opening of the Inferno. Holography begins in confusion—the interference pattern looks like noise, the 'straight way' of image formation hidden. But illuminate correctly, and the path emerges: depth reconstructed from apparent chaos.`
+      },
+      {
+        id: "hoe-intro",
+        type: "concept",
+        term: "Holographic Optical Elements (HOEs)",
+        content: "A hologram used as an optical component: lens, mirror, grating, beam splitter. Record the interference between the wavefront you want to input and the wavefront you want to output. When illuminated with the input, the HOE produces the output. Example: record spherical + plane wave $\\rightarrow$  HOE acts as lens for that wavelength/angle."
+      },
+      {
+        id: "hoe-advantages",
+        type: "key-insight",
+        term: "HOE advantages for AR",
+        content: "HOEs can be: <strong>Thin and flat</strong> (unlike curved glass lenses). <strong>Transparent when off-Bragg</strong> (see through when not diffracting). <strong>Wavelength-selective</strong> (diffract display light, pass ambient light). <strong>Angle-selective</strong> (work for display angle, not stray light). These properties make HOEs ideal for AR waveguide in/out-couplers and combiners."
+      },
+      {
+        id: "part6-summary",
+        type: "key-insight",
+        term: "Part VI Summary",
+        content: "<strong>Holography</strong> records amplitude AND phase via interference with reference beam. <strong>Reconstruction</strong>: illuminate with reference $\\rightarrow$  original wavefront recreated. <strong>Thin vs thick</strong>: volume holograms have Bragg selectivity—efficient, angle/wavelength-specific. <strong>CGH</strong>: compute holograms digitally, display on SLM. <strong>HOEs</strong>: holograms as optical elements—lenses, gratings, mirrors—thin, flat, selective. Foundation of AR waveguide optics."
+      },
+
+      // === PART VII PREVIEW ===
+      {
+        id: "part7-preview",
+        type: "concept",
+        term: "Coming next: AR/VR Display Architectures",
+        content: "Now we have all the pieces: ray optics, wave optics, Fourier optics, holography. Next: how these combine in real AR/VR headsets. Waveguide combiners, in-couplers and out-couplers, exit pupil expansion, and the engineering trade-offs that shape products like HoloLens, Magic Leap, and Apple Vision Pro."
+      },
+      {
+        id: "lit-sappho",
+        type: "literature",
+        term: "Sappho (c. 630-570 BCE)",
+        content: `<div class="poem">Some say an army of cavalry,<br>others of infantry, others of ships,<br>is the most beautiful thing on the dark earth,<br>but I say it is whatsoever one loves.</div>AR promises to overlay any beauty onto the dark earth—armies, ships, or whatsoever we choose. The engineering serves the love. Next: how the engineering works.`
+      },
+
+      // === PART VII: AR/VR DISPLAY ARCHITECTURES ===
+      {
+        id: "ar-vr-distinction",
+        type: "key-insight",
+        term: "AR vs VR optical requirements",
+        content: "<strong>VR (Virtual Reality)</strong>: block the real world, show only virtual content. Optics: magnifier viewing a microdisplay. Simpler optically; main challenges are FOV, resolution, weight. <strong>AR (Augmented Reality)</strong>: overlay virtual on real. Optics must be see-through AND inject display light. Much harder. We focus mostly on AR—the harder problem."
+      },
+      {
+        id: "combiner-function",
+        type: "definition",
+        term: "Optical combiner",
+        content: "The optical element that <strong>combines</strong> virtual display light with real-world light so both reach your eye. Must be partially reflective/transmissive (half-mirror) OR wavelength/angle selective. The combiner is the central challenge in AR: it must be thin, light, transparent, and efficient at showing the display."
+      },
+      {
+        id: "combiner-types",
+        type: "concept",
+        term: "Types of AR combiners",
+        content: "<strong>Free-space</strong>: curved half-mirrors, prisms (bulky, limited FOV). <strong>Birdbath</strong>: angled half-mirror with curved reflector (Google Glass style). <strong>Waveguide</strong>: light trapped in thin glass, extracted by gratings/mirrors (HoloLens, Magic Leap). Waveguides dominate modern AR because they're thin and glasses-like."
+      },
+      {
+        id: "waveguide-principle",
+        type: "key-insight",
+        term: "Waveguide combiner principle",
+        content: "A thin glass plate (waveguide) transports light via <strong>total internal reflection (TIR)</strong>. Light enters at an <strong>in-coupler</strong>, bounces within the waveguide, and exits at an <strong>out-coupler</strong> toward the eye. Between couplers: light is trapped and invisible. At couplers: light is redirected into/out of TIR. The waveguide can be transparent and thin (~2mm)."
+      },
+      {
+        id: "diagram-waveguide",
+        type: "diagram",
+        term: "Waveguide combiner architecture",
+        content: "Display light enters via in-coupler, propagates by TIR, exits via out-coupler to eye. Real world light passes straight through.",
+        image: `<svg viewBox="0 0 320 150" style="max-width:300px">
+          <rect x="40" y="50" width="240" height="20" fill="#84cc16" opacity="0.3" stroke="#84cc16" stroke-width="2"/>
+          <text x="160" y="85" text-anchor="middle" fill="#84cc16" font-size="9">waveguide (n\\approx 1.7)</text>
+          <rect x="20" y="20" width="30" height="25" fill="#6b9fff" stroke="#6b9fff"/>
+          <text x="35" y="15" text-anchor="middle" fill="#6b9fff" font-size="8">display</text>
+          <rect x="50" y="50" width="15" height="20" fill="#a78bfa" opacity="0.7"/>
+          <text x="57" y="95" text-anchor="middle" fill="#a78bfa" font-size="7">in-coupler</text>
+          <line x1="40" y1="35" x2="57" y2="50" stroke="#6b9fff" stroke-width="1.5"/>
+          <line x1="65" y1="50" x2="85" y2="70" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2"/>
+          <line x1="85" y1="70" x2="105" y2="50" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2"/>
+          <line x1="105" y1="50" x2="125" y2="70" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2"/>
+          <line x1="125" y1="70" x2="145" y2="50" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2"/>
+          <line x1="145" y1="50" x2="165" y2="70" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2"/>
+          <line x1="165" y1="70" x2="185" y2="50" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2"/>
+          <line x1="185" y1="50" x2="205" y2="70" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2"/>
+          <rect x="200" y="50" width="40" height="20" fill="#ef4444" opacity="0.5"/>
+          <text x="220" y="95" text-anchor="middle" fill="#ef4444" font-size="7">out-coupler</text>
+          <line x1="210" y1="50" x2="210" y2="30" stroke="#ef4444" stroke-width="1.5"/>
+          <line x1="220" y1="50" x2="220" y2="25" stroke="#ef4444" stroke-width="1.5"/>
+          <line x1="230" y1="50" x2="230" y2="30" stroke="#ef4444" stroke-width="1.5"/>
+          <ellipse cx="220" cy="10" rx="15" ry="8" fill="none" stroke="#fff" stroke-width="1"/>
+          <circle cx="220" cy="10" r="4" fill="#222" stroke="#fff"/>
+          <text x="245" y="15" fill="#888" font-size="8">eye</text>
+          <line x1="100" y1="120" x2="100" y2="70" stroke="#22d3ee" stroke-width="1" opacity="0.5"/>
+          <line x1="150" y1="120" x2="150" y2="70" stroke="#22d3ee" stroke-width="1" opacity="0.5"/>
+          <text x="125" y="135" text-anchor="middle" fill="#22d3ee" font-size="8">real world</text>
+          <text x="125" y="145" text-anchor="middle" fill="#22d3ee" font-size="8">(passes through)</text>
+        </svg>`
+      },
+      {
+        id: "coupler-technologies",
+        type: "concept",
+        term: "Coupler technologies",
+        content: "Three main types: (1) <strong>Surface relief gratings (SRG)</strong>: etched into waveguide surface, robust, precise (Microsoft HoloLens). (2) <strong>Volume holographic gratings (VHG)</strong>: recorded in photopolymer, angle-selective (Sony). (3) <strong>Geometric mirrors</strong>: embedded partial mirrors, simple but bulky (Lumus). Each has trade-offs in efficiency, color uniformity, and manufacturing."
+      },
+      {
+        id: "srg-detail",
+        type: "definition",
+        term: "Surface relief grating (SRG)",
+        content: "A periodic structure etched into the waveguide surface (like a tiny staircase). Light diffracts according to the grating equation. <strong>Slanted gratings</strong> with asymmetric profiles can preferentially diffract into TIR (or out of it). Made by nanoimprint lithography—replicable at scale. Used in HoloLens 1 & 2."
+      },
+      {
+        id: "vhg-detail",
+        type: "definition",
+        term: "Volume holographic grating (VHG)",
+        content: "A hologram recorded in a thick photopolymer layer on the waveguide. The sinusoidal index variation diffracts via Bragg condition. High efficiency (>80%), good angle selectivity, but <strong>chromatic variation</strong>: different colors diffract at different efficiencies. Requires careful RGB balancing."
+      },
+      {
+        id: "q-grating-angle",
+        type: "question",
+        content: "A waveguide has n=1.7. For TIR, what is the minimum angle (from normal) that light must have inside the waveguide?",
+        answer: "Critical angle $\\theta _c = \\arcsin(1/1.7)  \\approx   36^{\\circ}$. Light must hit the interface at >36^{\\circ} from normal to undergo TIR. The grating must diffract light to angles steeper than this to couple into guided modes."
+      },
+      {
+        id: "phil-engineer",
+        type: "philosophy",
+        term: "Engineering as philosophy",
+        content: "AR waveguide design is applied epistemology: what can we know through perception? The engineer decides what light reaches the eye, shaping the user's reality. Every design choice—FOV, resolution, transparency—is a decision about what aspects of virtual and real worlds to privilege. Technology embodies values."
+      },
+      {
+        id: "epe-def",
+        type: "definition",
+        term: "Exit pupil expansion (EPE)",
+        content: "The out-coupler extracts light at multiple points along the waveguide, creating many copies of the exit pupil. This <strong>expands the eyebox</strong>—the region where the eye can see the full image. Without EPE, the eyebox would be tiny (single beam). With EPE, the eyebox can be ~10mm or more, allowing eye movement."
+      },
+      {
+        id: "epe-methods",
+        type: "concept",
+        term: "EPE implementation",
+        content: "The out-coupler grating is designed to partially diffract light at each interaction, letting the rest continue propagating. Each bounce extracts some light, creating a row of exit beams. For 2D expansion, use two sequential gratings (horizontal then vertical) or a 2D grating structure. Uniformity is challenging—early extractions take too much, later ones too little."
+      },
+      {
+        id: "diagram-epe",
+        type: "diagram",
+        term: "1D exit pupil expansion",
+        content: "Light bounces in waveguide, partially extracted at each grating interaction, creating multiple parallel beams that form an expanded eyebox.",
+        image: `<svg viewBox="0 0 300 120" style="max-width:280px">
+          <rect x="20" y="40" width="260" height="15" fill="#84cc16" opacity="0.3" stroke="#84cc16"/>
+          <rect x="120" y="40" width="140" height="15" fill="#ef4444" opacity="0.3"/>
+          <line x1="30" y1="55" x2="50" y2="40" stroke="#fbbf24" stroke-width="1"/>
+          <line x1="50" y1="40" x2="70" y2="55" stroke="#fbbf24" stroke-width="1"/>
+          <line x1="70" y1="55" x2="90" y2="40" stroke="#fbbf24" stroke-width="1"/>
+          <line x1="90" y1="40" x2="110" y2="55" stroke="#fbbf24" stroke-width="1"/>
+          <line x1="110" y1="55" x2="130" y2="40" stroke="#fbbf24" stroke-width="1"/>
+          <line x1="140" y1="40" x2="140" y2="20" stroke="#6b9fff" stroke-width="1.5"/>
+          <line x1="130" y1="40" x2="160" y2="55" stroke="#fbbf24" stroke-width="1" opacity="0.8"/>
+          <line x1="160" y1="55" x2="180" y2="40" stroke="#fbbf24" stroke-width="1" opacity="0.8"/>
+          <line x1="180" y1="40" x2="180" y2="20" stroke="#6b9fff" stroke-width="1.5"/>
+          <line x1="180" y1="40" x2="200" y2="55" stroke="#fbbf24" stroke-width="1" opacity="0.6"/>
+          <line x1="200" y1="55" x2="220" y2="40" stroke="#fbbf24" stroke-width="1" opacity="0.6"/>
+          <line x1="220" y1="40" x2="220" y2="20" stroke="#6b9fff" stroke-width="1.5"/>
+          <line x1="130" y1="10" x2="230" y2="10" stroke="#6b9fff" stroke-width="2"/>
+          <text x="180" y="8" text-anchor="middle" fill="#6b9fff" font-size="8">expanded eyebox</text>
+          <text x="180" y="100" text-anchor="middle" fill="#888" font-size="9">Multiple extraction points $\\rightarrow$  wider viewing region</text>
+        </svg>`
+      },
+      {
+        id: "lit-miłosz",
+        type: "literature",
+        term: "Czesław Miłosz (1911-2004)",
+        content: `<div class="poem">What is poetry which does not save<br>nations or people?</div>From 'Dedication.' What is technology which does not serve human needs? AR aims to save us—from forgetting, from being lost, from missing information. The eyebox expansion ensures everyone can see, not just those perfectly positioned.`
+      },
+      {
+        id: "fov-challenge",
+        type: "concept",
+        term: "Field of view challenge",
+        content: "Human vision spans ~200^{\\circ} horizontal. Current AR headsets: 30-50^{\\circ} typical. Why so limited? Larger FOV requires: (1) Larger display (weight, cost). (2) Wider angle range coupled into waveguide (more grating orders, more loss). (3) Larger eyebox (more expansion needed). Each constraint fights the others. FOV is the key spec users notice."
+      },
+      {
+        id: "fov-tradeoff",
+        type: "key-insight",
+        term: "The FOV-eyebox-thickness trade-off",
+        content: "For a waveguide: $FOV \\times  eyebox \\propto  waveguide_area \\times  n$ (roughly). Larger FOV and eyebox require larger/thicker waveguide. More guided modes at wider angles means thicker waveguide. Multiple stacked waveguides (one per color) multiply thickness. Current products: ~50^{\\circ} FOV, ~10mm eyebox, ~2mm per waveguide \\times  3 colors."
+      },
+      {
+        id: "rgb-waveguides",
+        type: "concept",
+        term: "Color and waveguides",
+        content: "Diffractive couplers are wavelength-sensitive: a grating designed for green doesn't work well for red or blue. Solutions: (1) <strong>Stacked waveguides</strong>: one for each color (HoloLens approach—3 waveguides). (2) <strong>Interleaved gratings</strong>: multiple grating periods overlapped. (3) <strong>Achromatic design</strong>: careful geometry to minimize dispersion. All have trade-offs in thickness, efficiency, complexity."
+      },
+      {
+        id: "color-uniformity",
+        type: "definition",
+        term: "Color uniformity",
+        content: "The consistency of color across the FOV and eyebox. Diffractive efficiency varies with angle and wavelength, so edges of the image may have different color balance than the center. Perceived as color banding or tinting. Compensated by: tuning display RGB, spatially varying grating efficiency, or post-processing. Hard to get perfect."
+      },
+      {
+        id: "q-waveguide-color",
+        type: "question",
+        content: "Why might a waveguide AR display show a rainbow fringe at the edge of the image?",
+        answer: "Chromatic dispersion: the grating diffracts different wavelengths to slightly different angles. At edge of FOV, this angular difference is most noticeable—red, green, blue separate slightly. Also, the out-coupler efficiency varies with wavelength, causing color imbalance at extreme angles."
+      },
+      {
+        id: "microdisplay-types",
+        type: "concept",
+        term: "Microdisplays for AR",
+        content: "The image source must be small, bright, and low-power. Options: <strong>LCoS</strong> (Liquid Crystal on Silicon): reflective, good resolution, needs illumination. <strong>OLED-on-silicon</strong>: emissive, high contrast, but limited brightness. <strong>MicroLED</strong>: very bright, efficient, but hard to manufacture at small pixel pitch. <strong>Laser + MEMS scanner</strong>: draws image with scanned laser beam (Magic Leap 2 style)."
+      },
+      {
+        id: "lcos-detail",
+        type: "definition",
+        term: "LCoS (Liquid Crystal on Silicon)",
+        content: "Liquid crystal layer on a reflective silicon backplane. Each pixel controls polarization of reflected light; a polarizer converts to intensity. High resolution possible (4K+ in small form factor). Needs external illumination (LED or laser). HoloLens 1 used LCoS. Lower contrast than OLED due to light leakage in LC."
+      },
+      {
+        id: "mems-scanner",
+        type: "definition",
+        term: "MEMS scanner display",
+        content: "A microelectromechanical mirror scans a laser beam rapidly across the field. Image is 'drawn' line by line. Pros: can achieve high brightness, simple optics, no pixel structure. Cons: scan rate limits resolution and frame rate, speckle from laser, reliability of MEMS. Used in laser projectors and some AR systems."
+      },
+      {
+        id: "brightness-challenge",
+        type: "key-insight",
+        term: "Brightness for outdoor AR",
+        content: "Outdoors on a sunny day: ~100,000 lux. To see virtual content, it must compete—need thousands of nits (cd/m^2). Current OLED: ~1,000 nits. Current microLED: 10,000+ nits possible. Waveguide losses (50-90%) eat into this. Outdoor-usable AR is HARD. Most current AR works best indoors or in shade."
+      },
+      {
+        id: "phil-perception",
+        type: "philosophy",
+        term: "The perception question",
+        content: "If AR overlays information that isn't 'really there,' what is real? Philosophy has long asked this (Plato's cave, Descartes' demon). AR makes it engineering: we literally construct perception. The ethical dimension—who controls the overlay, who decides what you see—is underexplored. Technology is not neutral."
+      },
+      {
+        id: "vac-solutions",
+        type: "concept",
+        term: "Addressing VAC",
+        content: "Recall: vergence-accommodation conflict. Solutions: (1) <strong>Varifocal</strong>: move display to match vergence (mechanically or with tunable lens). (2) <strong>Multifocal</strong>: display at multiple depths, show content at nearest appropriate depth. (3) <strong>Light field</strong>: display a true 4D light field (correct focus at all depths). (4) <strong>Holographic</strong>: display wavefront with true depth. Complexity increases down the list."
+      },
+      {
+        id: "varifocal",
+        type: "definition",
+        term: "Varifocal displays",
+        content: "Track the user's eye vergence (via eye tracking) and adjust optical power so the display focal plane matches the depth the eyes are converging to. Can use: moving optics, liquid lenses, Alvarez lenses (sliding elements). Partial solution: only one depth at a time, so objects at other depths are still wrong. But much better than fixed focus."
+      },
+      {
+        id: "vr-optics",
+        type: "concept",
+        term: "VR optics overview",
+        content: "VR is optically simpler: magnify a microdisplay to fill your FOV. Classic: single aspheric lens per eye. Modern: Fresnel lenses (thinner, lighter, but chromatic aberration and glare). Cutting edge: pancake optics (folded light path using polarization, very thin). Meta Quest Pro uses pancake lenses."
+      },
+      {
+        id: "pancake-optics",
+        type: "definition",
+        term: "Pancake optics",
+        content: "A folded optical path using a polarizing beam splitter and reflective polarizer. Light bounces multiple times in a thin cavity, achieving a long effective focal length in a short physical distance. Reduces headset thickness significantly. Trade-off: light loss at each bounce (lower efficiency), requires bright display."
+      },
+      {
+        id: "lit-pessoa-mirrors",
+        type: "literature",
+        term: "Fernando Pessoa",
+        content: `<div class="poem">I see the houses, I see the streets, I see the people<br>with my eyes alone.<br>But I see myself only with my thought.</div>AR adds another layer: I see the houses with my eyes, see the AR overlay with those same eyes, see myself only with thought. The glasses become part of vision, not separate from it.`
+      },
+      {
+        id: "product-examples",
+        type: "concept",
+        term: "Commercial AR headsets",
+        content: "<strong>HoloLens 2</strong>: SRG waveguide, LCoS, 52^{\\circ} diagonal FOV. <strong>Magic Leap 2</strong>: diffractive waveguide, LCoS + laser scanning option, 70^{\\circ} FOV. <strong>Apple Vision Pro</strong>: micro-OLED, pancake lenses, primarily VR with video passthrough AR. <strong>Meta Orion</strong> (prototype): large FOV diffractive waveguide, aiming for true AR glasses form factor."
+      },
+      {
+        id: "passthrough-ar",
+        type: "definition",
+        term: "Video passthrough AR",
+        content: "Instead of see-through optics, use cameras to capture the real world and display it alongside virtual content on an opaque display. Pros: simpler optics (just VR), can modify real world view, no combiner losses. Cons: latency (disorienting), resolution limited by cameras, occlusion requires depth sensing. Apple Vision Pro and Meta Quest 3 use this approach."
+      },
+      {
+        id: "part7-summary",
+        type: "key-insight",
+        term: "Part VII Summary",
+        content: "<strong>AR combiners</strong>: merge virtual + real light. <strong>Waveguides</strong>: thin, glasses-like, use TIR + diffractive couplers (SRG/VHG). <strong>EPE</strong>: expands eyebox for eye movement. <strong>Trade-offs</strong>: FOV vs eyebox vs thickness vs efficiency. <strong>Color</strong>: chromatic dispersion requires multi-waveguide or compensation. <strong>Microdisplays</strong>: LCoS, OLED, microLED, laser scanning. <strong>Brightness</strong>: outdoor AR needs 1000s of nits. <strong>VAC</strong>: varifocal, multifocal, light field, holographic solutions. <strong>VR</strong>: simpler—magnifying lens or pancake optics."
+      },
+
+      // === PART VIII: LIGHT FIELD DISPLAYS ===
+      {
+        id: "light-field-intro",
+        type: "key-insight",
+        term: "What is a light field?",
+        content: "A conventional image captures intensity at each (x,y) point. A <strong>light field</strong> captures intensity for each (x,y) point AND each direction (\\theta ,\\varphi ). It's a 4D function: L(x, y,  \\theta  , \\varphi ). A light field display reproduces this 4D function, allowing your eye to see correct focus at all depths—solving VAC fundamentally."
+      },
+      {
+        id: "plenoptic-function",
+        type: "definition",
+        term: "Plenoptic function",
+        content: "The full description of light in a scene is the 7D plenoptic function: L(x, y, z,  \\theta  , \\varphi ,  \\lambda  , t)—position, direction, wavelength, time. For static, monochromatic scenes, reduce to 5D (position + direction). For light between two planes with no occluders: reduce to 4D (two positions, or position + direction). This 4D light field is what we try to display."
+      },
+      {
+        id: "light-field-parameterization",
+        type: "concept",
+        term: "Light field parameterization",
+        content: "The 4D light field can be parameterized as: (1) <strong>Two-plane</strong>: (u,v) on one plane, (s,t) on another—each ray defined by its intersection with both planes. (2) <strong>Position + angle</strong>: (x,y,\\theta ,\\varphi )—spatial position and direction. Both are equivalent; the two-plane form is convenient for capturing (microlens arrays) and displaying (lenslet arrays)."
+      },
+      {
+        id: "diagram-lightfield",
+        type: "diagram",
+        term: "Two-plane light field",
+        content: "Every ray passing through both planes is parameterized by 4 numbers: (u,v) and (s,t).",
+        image: `<svg viewBox="0 0 280 160" style="max-width:260px">
+          <rect x="40" y="30" width="5" height="100" fill="#6b9fff" opacity="0.5"/>
+          <text x="42" y="145" text-anchor="middle" fill="#6b9fff" font-size="9">(u,v)</text>
+          <rect x="200" y="30" width="5" height="100" fill="#a78bfa" opacity="0.5"/>
+          <text x="202" y="145" text-anchor="middle" fill="#a78bfa" font-size="9">(s,t)</text>
+          <line x1="45" y1="50" x2="200" y2="70" stroke="#fbbf24" stroke-width="1.5"/>
+          <circle cx="45" cy="50" r="3" fill="#6b9fff"/>
+          <circle cx="200" cy="70" r="3" fill="#a78bfa"/>
+          <line x1="45" y1="100" x2="200" y2="60" stroke="#ef4444" stroke-width="1.5"/>
+          <circle cx="45" cy="100" r="3" fill="#6b9fff"/>
+          <circle cx="200" cy="60" r="3" fill="#a78bfa"/>
+          <text x="120" y="30" text-anchor="middle" fill="#888" font-size="9">Each ray defined by</text>
+          <text x="120" y="42" text-anchor="middle" fill="#888" font-size="9">4 coordinates</text>
+        </svg>`
+      },
+      {
+        id: "phil-light-field",
+        type: "philosophy",
+        term: "The geometry of vision",
+        content: "The light field concept traces to Adelson & Bergen (1991), but the idea that vision is about rays goes back to Euclid. We don't see objects—we see light rays. A light field display reconstructs the rays, and your visual system does the rest. It's a return to geometric optics at a deeper level."
+      },
+      {
+        id: "why-light-field",
+        type: "key-insight",
+        term: "Why light fields solve VAC",
+        content: "With a conventional stereo display, all rays from a pixel are parallel (collimated from display plane). Your eye must accommodate to the display distance. With a light field display, rays from each point spread at different angles—just like real light. Your eye accommodates to where rays converge: the apparent depth of the virtual object. Natural focus at all depths."
+      },
+      {
+        id: "integral-imaging",
+        type: "concept",
+        term: "Integral imaging",
+        content: "A technique for capturing and displaying light fields using <strong>microlens arrays</strong>. For capture: array of tiny lenses, each imaging a slightly different view. For display: reverse the process—each lenslet emits light from different angles based on underlying pixel pattern. Invented by Lippmann (1908, Nobel laureate). Limited resolution but fundamentally correct."
+      },
+      {
+        id: "lenslet-display",
+        type: "definition",
+        term: "Lenslet-based light field display",
+        content: "A microlens array placed over a high-resolution display. Each lenslet covers multiple pixels. Different pixels under the same lenslet emit light in different directions. The angular resolution depends on pixels per lenslet; the spatial resolution depends on lenslet count. Trade-off: spatial resolution \\times  angular resolution  \\approx   total pixels."
+      },
+      {
+        id: "q-lightfield-resolution",
+        type: "question",
+        content: "A 4K display (4000\\times 2000 pixels) has a microlens array with $10 \\times 10$ pixels per lenslet. What is the effective spatial resolution?",
+        answer: "Spatial resolution = 4000/10 \\times  2000/10 = $400 \\times 200$ effective 'viewpoints.' Each viewpoint has $10 \\times 10$ = 100 angular samples. You've traded spatial resolution for angular resolution."
+      },
+      {
+        id: "tensor-displays",
+        type: "concept",
+        term: "Multilayer (tensor) displays",
+        content: "Stack multiple LCD panels with small spacing. Each panel modulates light; the combination can approximate a light field. Why 'tensor'? The 4D light field is factorized into products of 2D patterns (tensor decomposition). With N layers and M optimization, can represent richer light fields than integral imaging. Computationally intensive but promising."
+      },
+      {
+        id: "lit-walcott",
+        type: "literature",
+        term: "Derek Walcott (1930-2017)",
+        content: `<div class="poem">The time will come<br>when, with elation,<br>you will greet yourself arriving<br>at your own door.</div>From 'Love After Love.' The light field display lets you meet the image arriving at your door—at your eye—from the angles it would if it were real. No more accommodation mismatch; the image greets you naturally.`
+      },
+      {
+        id: "near-eye-lf",
+        type: "concept",
+        term: "Near-eye light field displays",
+        content: "For AR/VR, the light field display is close to the eye. Challenges: (1) Eye's pupil samples only a small angular portion—need to fill the pupil from each position. (2) Need very fine angular sampling for smooth accommodation. (3) Form factor—microlens arrays add thickness. Active research area; NVIDIA's near-eye light field prototype (2013) demonstrated feasibility."
+      },
+      {
+        id: "focus-cues",
+        type: "definition",
+        term: "Focus cues in light fields",
+        content: "A proper light field provides: (1) <strong>Binocular disparity</strong>: different views for each eye. (2) <strong>Motion parallax</strong>: view changes with eye position. (3) <strong>Accommodation</strong>: rays converge at correct depths, eye focuses naturally. (4) <strong>Blur</strong>: out-of-focus regions blur correctly. All four are satisfied; conventional stereo only provides #1."
+      },
+      {
+        id: "holographic-vs-lf",
+        type: "key-insight",
+        term: "Holographic vs light field displays",
+        content: "Both can show true 3D with correct focus cues. <strong>Holographic</strong>: modulate phase (and amplitude) to reconstruct wavefronts. Requires very fine pixel pitch (wavelength-scale for full diffraction angle). <strong>Light field</strong>: modulate intensity at different angles. Requires many angular samples. Holographic is more efficient in information encoding but harder to implement. Both are frontiers."
+      },
+      {
+        id: "lf-compression",
+        type: "concept",
+        term: "Light field compression",
+        content: "A full 4D light field is huge: if each 2D image is 1 megapixel, and you want $100 \\times 100$ angular samples, that's 10 gigapixels per frame. Compression is essential. Approaches: exploit redundancy (nearby views are similar), depth-based rendering (store depth, render views), neural representations (train networks to encode light fields). Active research area."
+      },
+      {
+        id: "lf-capture",
+        type: "concept",
+        term: "Capturing light fields",
+        content: "Methods: (1) <strong>Camera array</strong>: many cameras at different positions. (2) <strong>Plenoptic camera</strong>: microlens array in front of sensor (Lytro). (3) <strong>Synthetic</strong>: render from 3D model. (4) <strong>Time-sequential</strong>: move single camera to many positions. For AR, the virtual content is synthetic; the challenge is display, not capture."
+      },
+      {
+        id: "current-status",
+        type: "key-insight",
+        term: "Light field display status",
+        content: "True light field displays are not yet in consumer products. Challenges: pixel count, computation, form factor. Research prototypes exist. Some products use <em>partial</em> light field approaches (multifocal planes give some depth cues). Holographic displays face similar challenges. The technology is 5-15 years from consumer-ready for AR, depending on who you ask."
+      },
+      {
+        id: "lit-hughes",
+        type: "literature",
+        term: "Langston Hughes (1901-1967)",
+        content: `<div class="poem">Hold fast to dreams<br>For if dreams die<br>Life is a broken-winged bird<br>That cannot fly.</div>Light field displays are a dream held fast: the vision of displays that truly render depth, that let the eye see as it would in the real world. The engineering is hard; the dream persists.`
+      },
+      {
+        id: "part8-summary",
+        type: "key-insight",
+        term: "Part VIII Summary",
+        content: "<strong>Light field</strong>: 4D function L(x,y,\\theta ,\\varphi ) capturing all rays. <strong>Solves VAC</strong>: rays converge at correct depths, eye accommodates naturally. <strong>Integral imaging</strong>: microlens arrays for capture/display; trades spatial for angular resolution. <strong>Tensor displays</strong>: stacked LCDs, computational optimization. <strong>Near-eye challenges</strong>: pupil sampling, angular density, form factor. <strong>Holographic displays</strong>: alternative approach, wavefront reconstruction. <strong>Status</strong>: research prototypes, not yet consumer-ready. The ultimate goal: displays indistinguishable from reality."
+      },
+
+      // === CONCLUSION ===
+      {
+        id: "conclusion",
+        type: "key-insight",
+        term: "Where we've been",
+        content: "From Fermat's principle to light fields: ray optics $\\rightarrow$  wave optics $\\rightarrow$  refractive index $\\rightarrow$  Fourier optics $\\rightarrow$  quantum/coherence $\\rightarrow$  holography $\\rightarrow$  AR/VR architectures $\\rightarrow$  light fields. Each layer built on the previous. AR/VR displays are applied physics: every concept we covered appears in real products or active research."
+      },
+      {
+        id: "lit-final",
+        type: "literature",
+        term: "T.S. Eliot, 'Little Gidding'",
+        content: `<div class="poem">We shall not cease from exploration<br>And the end of all our exploring<br>Will be to arrive where we started<br>And know the place for the first time.</div>We began with light—Rumi's wound where light enters. We end with light fields—every ray specified, vision reconstructed. The same light, known more deeply. Keep exploring.`
+      }
+    ];
+
+    // Chapter assignments based on content ID patterns
+    const chapterMap = {};
+    const chapterMarkers = [
+      { start: 'lit-rumi-light', chapter: 1 },      // Part I: Ray Optics
+      { start: 'wave-nature', chapter: 2 },          // Part II: Wave Optics
+      { start: 'n-mystery', chapter: 3 },            // Part III: Refractive Index
+      { start: 'fourier-optics-insight', chapter: 4 }, // Part IV: Fourier Optics
+      { start: 'quantum-why', chapter: 5 },          // Part V: Quantum
+      { start: 'holography-intro', chapter: 6 },     // Part VI: Holography
+      { start: 'ar-vr-distinction', chapter: 7 },    // Part VII: AR/VR
+      { start: 'light-field-intro', chapter: 8 }     // Part VIII: Light Fields
+    ];
+
+    let currentChapter = 0;  // Start at 0, will be set by first marker
+    let markerIndex = 0;
+    content.forEach(item => {
+      // Check if this item starts a new chapter
+      if (markerIndex < chapterMarkers.length && item.id === chapterMarkers[markerIndex].start) {
+        currentChapter = chapterMarkers[markerIndex].chapter;
+        markerIndex++;
+      }
+      // If we haven't hit any marker yet, default to chapter 1
+      chapterMap[item.id] = currentChapter || 1;
+    });
+
+    // Current chapter filter (null = all)
+    let activeChapter = null;
+
+    // Chapter navigation
+    let lastChapterTap = 0;
+    function handleChapterClick(e) {
+      const btn = e.target.closest('.chapter-btn');
+      if (!btn) return;
+
+      // Prevent double-firing from touch + click
+      const now = Date.now();
+      if (now - lastChapterTap < 100) return;
+      lastChapterTap = now;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      document.querySelectorAll('.chapter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const chapter = btn.dataset.chapter;
+      activeChapter = chapter === 'all' ? null : parseInt(chapter);
+      render();
+
+      // Scroll to top of feed on mobile
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    const chapterNav = document.getElementById('chapter-nav');
+    chapterNav.addEventListener('click', handleChapterClick);
+    chapterNav.addEventListener('touchend', handleChapterClick);
+
+    // Copy to clipboard for AI
+    function copyForAI(id, event) {
+      event.stopPropagation();
+      const item = content.find(c => c.id === id);
+      if (!item) return;
+
+      // Strip HTML tags for clean text
+      const stripHtml = (html) => html.replace(/<[^>]*>/g, '');
+
+      let text = `I'm learning optics for AR/VR displays. Help me understand this concept better:\n\n`;
+      if (item.term) text += `**${item.term}**\n\n`;
+      text += stripHtml(item.content);
+      if (item.answer) text += `\n\nAnswer: ${stripHtml(item.answer)}`;
+      text += `\n\nPlease:\n1. Define any technical terms clearly\n2. Explain the key intuition with mathematical rigor—focus on core concepts\n3. If helpful, show a derivation or create a diagram\n4. Explain the "why" behind this`;
+
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = event.target;
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'Ask AI';
+          btn.classList.remove('copied');
+        }, 1500);
+      });
+    }
+
+    // State management
+    function getState() {
+      const saved = localStorage.getItem('opticslearn-state-v1');
+      return saved ? JSON.parse(saved) : { dismissed: [], seen: [] };
+    }
+
+    function saveState(state) {
+      localStorage.setItem('opticslearn-state-v1', JSON.stringify(state));
+    }
+
+    function markSeen(id) {
+      const state = getState();
+      if (!state.seen.includes(id)) {
+        state.seen.push(id);
+        saveState(state);
+      }
+      updateProgress();
+    }
+
+    function dismiss(id) {
+      const state = getState();
+      if (!state.dismissed.includes(id)) {
+        state.dismissed.push(id);
+        saveState(state);
+      }
+      const card = document.querySelector(`[data-id="${id}"]`);
+      if (card) {
+        card.classList.add('dismissed');
+      }
+      updateProgress();
+      checkEmpty();
+    }
+
+    function resetProgress() {
+      localStorage.removeItem('opticslearn-state-v1');
+      render();
+    }
+
+    function updateProgress() {
+      const state = getState();
+      if (activeChapter !== null) {
+        const chapterContent = content.filter(c => chapterMap[c.id] === activeChapter);
+        const chapterDismissed = chapterContent.filter(c => state.dismissed.includes(c.id));
+        document.getElementById('seen-count').textContent = chapterDismissed.length;
+        document.getElementById('total-count').textContent = chapterContent.length;
+      } else {
+        document.getElementById('seen-count').textContent = state.dismissed.length;
+        document.getElementById('total-count').textContent = content.length;
+      }
+    }
+
+    function checkEmpty() {
+      const state = getState();
+      if (state.dismissed.length === content.length) {
+        document.getElementById('feed').innerHTML = `
+          <div class="empty-state">
+            <h2>Section complete</h2>
+            <p>You've gone through all the cards.</p>
+            <button class="reset-btn" onclick="resetProgress()">Reset & review again</button>
+          </div>
+        `;
+      }
+    }
+
+    // Render cards
+    function render() {
+      const feed = document.getElementById('feed');
+      const state = getState();
+
+      let visibleContent = content.filter(c => !state.dismissed.includes(c.id));
+
+      // Filter by chapter if one is selected
+      if (activeChapter !== null) {
+        visibleContent = visibleContent.filter(c => chapterMap[c.id] === activeChapter);
+      }
+
+      if (visibleContent.length === 0) {
+        const message = activeChapter !== null
+          ? `You've completed all cards in this chapter.`
+          : `You've gone through all the cards.`;
+        feed.innerHTML = `
+          <div class="empty-state">
+            <h2>Section complete</h2>
+            <p>${message}</p>
+            <button class="reset-btn" onclick="resetProgress()">Reset & review again</button>
+          </div>
+        `;
+        updateProgress();
+        return;
+      }
+
+      feed.innerHTML = visibleContent.map(item => {
+        const seen = state.seen.includes(item.id) ? 'seen' : '';
+        const imageHtml = item.image ? `<div class="card-image">${item.image}</div>` : '';
+
+        if (item.type === 'question') {
+          return `
+            <div class="card question-card ${seen}" data-id="${item.id}" onclick="markSeen('${item.id}')">
+              <div class="card-type ${item.type}">${item.type}</div>
+              <div class="card-content">${item.content}</div>
+              <button class="reveal-btn" onclick="event.stopPropagation(); this.nextElementSibling.classList.add('visible'); this.style.display='none';">
+                Show answer
+              </button>
+              <div class="answer">
+                <div class="card-content">${item.answer}</div>
+              </div>
+              <div class="card-actions">
+                <button class="ask-ai-btn" onclick="copyForAI('${item.id}', event)">Ask AI</button>
+              </div>
+              <div class="dismiss-hint">double-tap to dismiss</div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="card ${seen}" data-id="${item.id}" onclick="markSeen('${item.id}')">
+            <div class="card-type ${item.type}">${item.type}</div>
+            ${item.term ? `<div class="card-term">${item.term}</div>` : ''}
+            ${imageHtml}
+            <div class="card-content">${item.content}</div>
+            <div class="card-actions">
+              <button class="ask-ai-btn" onclick="copyForAI('${item.id}', event)">Ask AI</button>
+            </div>
+            <div class="dismiss-hint">double-tap to dismiss</div>
+          </div>
+        `;
+      }).join('');
+
+      updateProgress();
+      renderMath();
+    }
+
+    // Double-tap to dismiss
+    let lastTap = 0;
+    document.addEventListener('click', (e) => {
+      const card = e.target.closest('.card');
+      if (!card) return;
+
+      const now = Date.now();
+      if (now - lastTap < 300) {
+        dismiss(card.dataset.id);
+      }
+      lastTap = now;
+    });
+
+    // Render math with KaTeX
+    function renderMath() {
+      if (typeof renderMathInElement !== 'undefined') {
+        renderMathInElement(document.getElementById('feed'), {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // Initial render
+    render();
+
+    // Render math when KaTeX loads
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(renderMath, 100);
+    });
+  </script>
+</body>
+</html>
